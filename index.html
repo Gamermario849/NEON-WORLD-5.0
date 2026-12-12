@@ -1,0 +1,5818 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON WORLD 5.0</title>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
+
+<style>
+
+:root {
+    --neon: #00ffff;
+    --purple: #a855f7;
+    --pink: #ff0088;
+    --speed: 1;
+}
+
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #03030d;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+#background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+#effects {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8000;
+}
+
+nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 18px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #080818dd;
+    backdrop-filter: blur(25px);
+    border-bottom: 1px solid #ffffff22;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 900;
+    animation: rainbow 5s infinite;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+nav a:hover {
+    color: var(--neon);
+    text-shadow: 0 0 20px var(--neon);
+}
+
+@keyframes rainbow {
+    0%,100% { color: cyan; }
+    20% { color: blue; }
+    40% { color: violet; }
+    60% { color: magenta; }
+    80% { color: orange; }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes float {
+    50% { transform: translateY(-18px); }
+}
+
+@keyframes pulse {
+    50% { transform: scale(1.2); }
+}
+
+@keyframes gradient {
+    to { background-position: 400%; }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 20px;
+    background: radial-gradient(
+        ellipse,
+        #5500ff22,
+        transparent 70%
+    );
+}
+
+h1 {
+    font-size: clamp(45px,12vw,150px);
+    margin: 25px 0;
+    background: linear-gradient(
+        90deg,cyan,blue,violet,magenta,
+        red,orange,yellow,lime,cyan
+    );
+    background-size: 400%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gradient 7s linear infinite;
+}
+
+.version {
+    font-size: clamp(18px,4vw,45px);
+    letter-spacing: 7px;
+    text-shadow: 0 0 30px var(--neon);
+}
+
+.badge {
+    border: 1px solid var(--neon);
+    border-radius: 50px;
+    padding: 12px 25px;
+    letter-spacing: 4px;
+    color: var(--neon);
+    animation: float 4s infinite;
+}
+
+header p {
+    max-width: 700px;
+    font-size: 19px;
+    line-height: 1.8;
+    color: #bbbbdd;
+}
+
+button,.button {
+    display: inline-block;
+    padding: 15px 24px;
+    border: 1px solid var(--neon);
+    border-radius: 14px;
+    background: linear-gradient(135deg,#101025,#301044);
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .25s;
+    box-shadow: 0 0 20px #00ffff22;
+}
+
+button:hover,.button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px var(--neon);
+    background: linear-gradient(135deg,#075577,#753399);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+.card:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+section {
+    padding: 90px 6%;
+    scroll-margin-top: 90px;
+    text-align: center;
+}
+
+.section-title {
+    font-size: clamp(35px,6vw,65px);
+    background: linear-gradient(90deg,cyan,violet,magenta,orange);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #aaaacc;
+    line-height: 1.7;
+}
+
+/* PORTAL */
+
+#portal {
+    overflow: hidden;
+}
+
+.portal-stage {
+    position: relative;
+    width: min(450px,75vw);
+    aspect-ratio: 1;
+    margin: 90px auto;
+    display: grid;
+    place-items: center;
+}
+
+.aura {
+    position: absolute;
+    inset: 5%;
+    border-radius: 50%;
+    background: conic-gradient(
+        cyan,blue,purple,magenta,red,
+        orange,yellow,lime,cyan
+    );
+    filter: blur(60px);
+    opacity: .55;
+    animation: spin 7s linear infinite;
+}
+
+.ring {
+    position: absolute;
+    border: 4px dashed transparent;
+    border-top-color: var(--ring);
+    border-bottom-color: var(--ring);
+    border-radius: 50%;
+    box-shadow:
+        0 0 15px var(--ring),
+        inset 0 0 15px var(--ring);
+    animation: spin calc(var(--duration) / var(--speed))
+        linear infinite;
+}
+
+.ring:nth-child(even) {
+    animation-direction: reverse;
+}
+
+.vortex {
+    position: absolute;
+    inset: 32%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        cyan 0deg,
+        purple 30deg,
+        magenta 60deg,
+        #03030d 90deg
+    );
+    animation: spin calc(3s / var(--speed)) linear infinite;
+    box-shadow: 0 0 60px cyan;
+}
+
+.core {
+    position: absolute;
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    background: radial-gradient(white,cyan,blue,purple);
+    box-shadow:
+        0 0 35px white,
+        0 0 80px cyan,
+        0 0 130px magenta;
+    animation: pulse 2s infinite;
+}
+
+.orbit {
+    position: absolute;
+    inset: -9%;
+    border: 1px solid #ffffff33;
+    border-radius: 50%;
+    animation: spin 8s linear infinite;
+}
+
+.orbit::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 30px cyan;
+}
+
+.orbit2 {
+    inset: -16%;
+    animation-direction: reverse;
+    animation-duration: 12s;
+}
+
+.orbit3 {
+    inset: -22%;
+    animation-duration: 18s;
+}
+
+.portal-stage.complete .aura {
+    opacity: .95;
+    animation-duration: 3s;
+}
+
+.portal-stage.charging {
+    animation: pulse 1s ease;
+}
+
+.shockwave {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--neon);
+    border-radius: 50%;
+    box-shadow: 0 0 40px var(--neon);
+    animation: shock 1.5s forwards;
+    pointer-events: none;
+}
+
+@keyframes shock {
+    from {
+        transform: scale(.2);
+        opacity: 1;
+    }
+    to {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+#energyNumber {
+    font-size: 65px;
+    font-weight: 900;
+    color: var(--neon);
+    text-shadow: 0 0 35px var(--neon);
+}
+
+.meter {
+    height: 16px;
+    width: min(600px,95%);
+    margin: 25px auto;
+    background: #ffffff15;
+    border-radius: 30px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(
+        90deg,cyan,blue,purple,magenta,orange,yellow
+    );
+    background-size: 200%;
+    animation: gradient 4s linear infinite;
+    transition: width .5s;
+    border-radius: 30px;
+}
+
+/* FORTSCHRITT */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+    gap: 18px;
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.stat {
+    padding: 25px 15px;
+    background: #ffffff09;
+    border: 1px solid #ffffff25;
+    border-radius: 20px;
+}
+
+.stat strong {
+    display: block;
+    color: var(--neon);
+    font-size: 35px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px var(--neon);
+}
+
+.stat span {
+    color: #aaaacc;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.rank-box {
+    padding: 25px;
+    max-width: 850px;
+    margin: 25px auto;
+    border: 1px solid var(--neon);
+    border-radius: 20px;
+    background: linear-gradient(135deg,#00ffff08,#ff00ff12);
+}
+
+#rank {
+    font-size: 30px;
+    animation: rainbow 5s infinite;
+}
+
+#nextUnlock {
+    color: #ccccdd;
+    line-height: 1.6;
+}
+
+#search {
+    width: min(650px,100%);
+    padding: 18px 22px;
+    border: 1px solid var(--neon);
+    border-radius: 15px;
+    background: #ffffff09;
+    color: white;
+    font-size: 17px;
+    outline: none;
+    margin: 25px 0;
+}
+
+#search:focus {
+    box-shadow: 0 0 25px var(--neon);
+}
+
+/* DIMENSIONSKARTEN */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 20px;
+}
+
+.card {
+    position: relative;
+    min-height: 245px;
+    padding: 25px 18px;
+    border: 1px solid #ffffff20;
+    border-radius: 22px;
+    background: linear-gradient(145deg,#ffffff12,#ffffff03);
+    overflow: hidden;
+    transition: .25s;
+}
+
+.card[hidden] {
+    display: none;
+}
+
+.card .number {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    color: #9999bb;
+    font-size: 12px;
+}
+
+.card .icon {
+    font-size: 55px;
+    margin: 15px 0;
+    animation: float 4s infinite;
+}
+
+.card h2 {
+    font-size: 21px;
+    color: var(--card-color);
+}
+
+.card p {
+    color: #bbbbd0;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.card.locked {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.card.unlocked {
+    border-color: var(--card-color);
+    cursor: pointer;
+    animation: appear .6s ease;
+}
+
+.card.unlocked:hover {
+    transform: translateY(-7px) scale(1.03);
+    box-shadow: 0 0 35px var(--card-color);
+}
+
+.card.visited {
+    border-color: #00ff88;
+}
+
+.card.visited::after {
+    content: "✓";
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    color: #00ff88;
+    font-size: 25px;
+    text-shadow: 0 0 15px #00ff88;
+}
+
+.state {
+    display: block;
+    margin-top: 18px;
+    color: var(--card-color);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* DIMENSIONSANSICHT */
+
+#dimension {
+    position: fixed;
+    inset: 0;
+    background: #020008;
+    display: none;
+    z-index: 1000;
+}
+
+#dimension.open {
+    display: block;
+}
+
+#worldCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.world-header {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    text-align: center;
+    padding: 0 20px;
+    pointer-events: none;
+}
+
+#worldTitle {
+    font-size: clamp(25px,5vw,55px);
+    letter-spacing: 4px;
+    animation: rainbow 5s infinite;
+    text-shadow: 0 0 25px currentColor;
+}
+
+#worldDescription {
+    color: #ddddff;
+}
+
+#worldCounter {
+    color: #aaaacc;
+    font-size: 13px;
+}
+
+.visit-box {
+    position: absolute;
+    bottom: 125px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(400px,85%);
+    padding: 15px;
+    background: #080818bb;
+    border: 1px solid #ffffff33;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.visit-meter {
+    height: 7px;
+    background: #ffffff22;
+    border-radius: 20px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+#visitFill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,cyan,lime);
+}
+
+.world-controls {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* FREISCHALTUNGSFENSTER */
+
+#achievement {
+    position: fixed;
+    inset: 0;
+    display: none;
+    place-items: center;
+    background: #000000aa;
+    backdrop-filter: blur(12px);
+    z-index: 5000;
+}
+
+#achievement.show {
+    display: grid;
+}
+
+.achievement-box {
+    width: min(550px,90%);
+    padding: 45px 25px;
+    text-align: center;
+    border: 2px solid gold;
+    border-radius: 30px;
+    background: linear-gradient(135deg,#15102c,#281040);
+    box-shadow: 0 0 80px #ffcc0066;
+    animation: appear .5s ease;
+}
+
+.trophy {
+    font-size: 85px;
+    animation: float 3s infinite;
+}
+
+#achievementTitle {
+    font-size: 35px;
+    color: gold;
+    text-shadow: 0 0 25px orange;
+}
+
+#achievementText {
+    color: #ddddff;
+    line-height: 1.7;
+}
+
+#toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%,30px);
+    background: #101025ee;
+    border: 1px solid var(--neon);
+    border-radius: 15px;
+    padding: 15px 25px;
+    text-align: center;
+    opacity: 0;
+    transition: .3s;
+    pointer-events: none;
+    z-index: 9000;
+}
+
+#toast.show {
+    opacity: 1;
+    transform: translate(-50%,0);
+}
+
+/* ANIMATIONSLABOR */
+
+.lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 20px;
+}
+
+.lab-box {
+    min-height: 270px;
+    display: grid;
+    place-content: center;
+    gap: 30px;
+    background: #ffffff08;
+    border: 1px solid #ffffff22;
+    border-radius: 25px;
+}
+
+.lab-spiral {
+    width: 140px;
+    height: 140px;
+    margin: auto;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        cyan 0deg,purple 30deg,magenta 60deg,orange 90deg
+    );
+    animation: spin 3s linear infinite;
+    box-shadow: 0 0 35px magenta;
+}
+
+.lab-blob {
+    width: 140px;
+    height: 140px;
+    margin: auto;
+    background: linear-gradient(135deg,cyan,blue,purple,magenta);
+    border-radius: 40% 60% 70% 30%;
+    animation: blob 5s infinite;
+    box-shadow: 0 0 35px cyan;
+}
+
+@keyframes blob {
+    50% {
+        border-radius: 70% 30% 30% 70%;
+        transform: rotate(180deg);
+        filter: hue-rotate(180deg);
+    }
+}
+
+.lab-diamond {
+    width: 100px;
+    height: 100px;
+    margin: auto;
+    background: linear-gradient(135deg,cyan,purple,magenta);
+    border: 2px solid white;
+    box-shadow: 0 0 40px cyan;
+    animation: diamond 4s infinite;
+}
+
+@keyframes diamond {
+    from { transform: rotate(45deg) rotateY(0deg); }
+    to { transform: rotate(405deg) rotateY(360deg); }
+}
+
+footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid #ffffff22;
+    color: #9999bb;
+}
+
+footer h2 {
+    animation: rainbow 5s infinite;
+}
+
+@media(max-width:700px) {
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+        margin: 5px;
+    }
+
+    .version {
+        letter-spacing: 3px;
+    }
+
+    section {
+        padding: 75px 5%;
+    }
+
+    .world-controls button {
+        padding: 10px 12px;
+        font-size: 11px;
+    }
+
+    .visit-box {
+        bottom: 140px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="background"></canvas>
+<canvas id="effects"></canvas>
+
+<div id="toast" role="status"></div>
+
+<main id="main">
+
+<nav>
+    <div class="logo">NEON WORLD 5.0</div>
+    <div>
+        <a href="#home">Home</a>
+        <a href="#portal">Portal</a>
+        <a href="#worlds">Dimensionen</a>
+        <a href="#lab">Labor</a>
+    </div>
+</nav>
+
+<header id="home">
+
+    <div class="badge">100 SECRET DIMENSIONS</div>
+
+    <h1>NEON WORLD</h1>
+
+    <div class="version">INFINITE MULTIVERSE</div>
+
+    <p>
+        Entdecke 100 geheime Dimensionen.
+        Lade das Hyperportal auf, sammle Erfahrungen
+        und werde zum mächtigsten Multiverse Master.
+    </p>
+
+    <div class="buttons">
+        <a href="#portal" class="button">ABENTEUER STARTEN</a>
+        <button onclick="changeColor()">FARBEN WECHSELN</button>
+        <button onclick="fireworks()">FEUERWERK</button>
+        <button onclick="fullscreen()">VOLLBILD</button>
+    </div>
+
+</header>
+
+<section id="portal">
+
+    <h2 class="section-title">Das Infinite Hyperportal</h2>
+
+    <p class="subtitle">
+        Lade das Portal auf 100% auf,
+        um die ersten 10 Dimensionen freizuschalten.
+    </p>
+
+    <div class="portal-stage" id="portalStage">
+
+        <div class="aura"></div>
+
+        <div class="orbit"></div>
+        <div class="orbit orbit2"></div>
+        <div class="orbit orbit3"></div>
+
+        <div id="rings"></div>
+
+        <div class="vortex"></div>
+        <div class="core"></div>
+
+    </div>
+
+    <div id="energyNumber">20%</div>
+
+    <p id="energyStatus">SYSTEM BEREIT</p>
+
+    <div class="meter">
+        <div class="fill" id="energyFill"></div>
+    </div>
+
+    <div class="buttons">
+
+        <button id="activate" onclick="activatePortal()">
+            ⚡ PORTAL AKTIVIEREN
+        </button>
+
+        <button onclick="toggleHyperdrive()">
+            🚀 HYPERDRIVE
+        </button>
+
+        <button onclick="resetGame()">
+            FORTSCHRITT ZURÜCKSETZEN
+        </button>
+
+    </div>
+
+    <a class="button" href="#worlds">
+        DIMENSIONEN ANZEIGEN
+    </a>
+
+</section>
+
+<section id="worlds">
+
+    <h2 class="section-title">100 geheime Dimensionen</h2>
+
+    <div class="dashboard">
+
+        <div class="stat">
+            <strong id="unlockedCount">0</strong>
+            <span>FREIGESCHALTET</span>
+        </div>
+
+        <div class="stat">
+            <strong id="visitedCount">0</strong>
+            <span>ENTDECKT</span>
+        </div>
+
+        <div class="stat">
+            <strong id="lockedCount">100</strong>
+            <span>GESPERRT</span>
+        </div>
+
+        <div class="stat">
+            <strong id="level">0</strong>
+            <span>LEVEL</span>
+        </div>
+
+        <div class="stat">
+            <strong id="xp">0</strong>
+            <span>XP</span>
+        </div>
+
+    </div>
+
+    <div class="rank-box">
+
+        <p>DEIN AKTUELLER RANG</p>
+
+        <h2 id="rank">Anfänger</h2>
+
+        <p id="nextUnlock">
+            Aktiviere zuerst das Hyperportal.
+        </p>
+
+        <div class="meter">
+            <div class="fill" id="levelFill"></div>
+        </div>
+
+    </div>
+
+    <input id="search"
+           placeholder="Dimension suchen..."
+           aria-label="Dimension suchen">
+
+    <div class="buttons">
+
+        <button onclick="randomDimension()">
+            🎲 ZUFALLSDIMENSION
+        </button>
+
+        <button onclick="setFilter('all')">
+            ALLE
+        </button>
+
+        <button onclick="setFilter('unlocked')">
+            FREIGESCHALTET
+        </button>
+
+        <button onclick="setFilter('new')">
+            UNENTDECKT
+        </button>
+
+        <button onclick="setFilter('visited')">
+            ENTDECKT
+        </button>
+
+    </div>
+
+    <p id="searchCount"></p>
+
+    <div class="cards" id="cards"></div>
+
+</section>
+
+<section id="lab">
+
+    <h2 class="section-title">Animations-Labor</h2>
+
+    <div class="lab-grid">
+
+        <div class="lab-box">
+            <div class="lab-spiral"></div>
+            <h3>RAINBOW SPIRAL</h3>
+        </div>
+
+        <div class="lab-box">
+            <div class="lab-blob"></div>
+            <h3>LIQUID ENERGY</h3>
+        </div>
+
+        <div class="lab-box">
+            <div class="lab-diamond"></div>
+            <h3>QUANTUM DIAMOND</h3>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <h2>NEON WORLD 5.0</h2>
+    <p>INFINITE MULTIVERSE</p>
+    <p>100 DIMENSIONEN</p>
+    <p>Created by Gamer Mario © 2026</p>
+</footer>
+
+</main>
+
+<div id="dimension"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="worldTitle">
+
+    <canvas id="worldCanvas"></canvas>
+
+    <div class="world-header">
+
+        <div id="worldCounter"></div>
+
+        <h2 id="worldTitle"></h2>
+
+        <p id="worldDescription"></p>
+
+    </div>
+
+    <div class="visit-box">
+
+        <div id="visitText">
+            Dimension wird entdeckt...
+        </div>
+
+        <div class="visit-meter">
+            <div id="visitFill"></div>
+        </div>
+
+    </div>
+
+    <div class="world-controls">
+
+        <button onclick="previousDimension()">
+            ← ZURÜCK
+        </button>
+
+        <button onclick="nextDimension()">
+            WEITER →
+        </button>
+
+        <button onclick="randomDimension()">
+            🎲 ZUFALL
+        </button>
+
+        <button id="speedButton" onclick="toggleSpeed()">
+            ⚡ TURBO
+        </button>
+
+        <button onclick="fullscreen()">
+            ⛶ VOLLBILD
+        </button>
+
+        <button id="closeButton" onclick="closeDimension()">
+            ✕ VERLASSEN
+        </button>
+
+    </div>
+
+</div>
+
+<div id="achievement" role="dialog" aria-modal="true">
+
+    <div class="achievement-box">
+
+        <div class="trophy">🏆</div>
+
+        <h2 id="achievementTitle">LEVEL UP!</h2>
+
+        <p id="achievementText"></p>
+
+        <button id="achievementButton" onclick="closeAchievement()">
+            WEITER SPIELEN
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const rnd = Math.random;
+
+const reduced = matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+/* =====================================
+   ALLE 100 DIMENSIONEN
+===================================== */
+
+const worlds = [
+
+["⚡","Hyper Energy","Elektrische Energie und leuchtende Blitze."],
+["🌌","Galaxy","Eine Galaxie voller Sterne und kosmischer Farben."],
+["💎","3D Crystal","Ein rotierender Regenbogen-Kristall."],
+["🔥","Fire Power","Glühendes Feuer und fliegende Funken."],
+["🧬","Quantum","Geheimnisvolle Quantenenergie."],
+["🚀","Hyperdrive","Fliege mit Lichtgeschwindigkeit."],
+["☀️","Solar Storm","Die gewaltige Energie einer Sonne."],
+["🔮","Infinity","Ein endloser Regenbogentunnel."],
+["🕳️","Black Hole","Ein geheimnisvolles schwarzes Loch."],
+["🌈","Rainbow World","Flüssige Regenbogenwellen."],
+
+["❄️","Ice World","Schneeflocken und leuchtende Eiskristalle."],
+["🌊","Ocean World","Magische Meereswellen."],
+["🌋","Volcano","Glühende Lava und vulkanische Energie."],
+["🌀","Tornado","Ein rotierender Energiesturm."],
+["🟢","Matrix","Digitaler Zeichenregen."],
+["🪐","Saturn","Ein Planet mit wunderschönen Ringen."],
+["🌍","Earth","Eine stilisierte rotierende Erde."],
+["🌙","Moon","Die geheimnisvolle Mondwelt."],
+["☄️","Meteor Storm","Ein kosmischer Meteoritenschauer."],
+["💥","Supernova","Eine gewaltige Sternexplosion."],
+
+["🧲","Magnetic Field","Magnetische Energielinien."],
+["🧊","Ice Cube","Ein rotierender Eiswürfel."],
+["🎆","Fireworks","Ein riesiges buntes Feuerwerk."],
+["🫧","Bubble World","Schwebende Regenbogenblasen."],
+["🧿","Magic Eye","Ein mystisches Energieauge."],
+["🕸️","Cyber Network","Ein Netzwerk aus Lichtpartikeln."],
+["🟣","Plasma","Flüssige Plasmaenergie."],
+["🧬","DNA","Eine leuchtende Doppelhelix."],
+["⚛️","Atom","Kreisende Elektronen."],
+["🏙️","Cyber City","Eine futuristische Neonstadt."],
+
+["🌧️","Neon Rain","Regen aus leuchtenden Farben."],
+["🏜️","Sandstorm","Ein goldener Sandsturm."],
+["🌺","Flower Power","Geometrische Regenbogenblumen."],
+["🦋","Butterfly","Leuchtende Schmetterlinge."],
+["🟡","Golden Universe","Goldene Energiepartikel."],
+["🪩","Disco World","Bunte Lichtstrahlen."],
+["🎵","Music Waves","Animierte Klangwellen."],
+["🟦","Pixel World","Eine Welt aus bunten Pixeln."],
+["🎮","Gaming Dimension","Eine Retro-Spielwelt."],
+["🛸","Alien World","Ausserirdische Raumschiffe."],
+
+["🔷","Diamond Storm","Fliegende Diamanten."],
+["🪞","Mirror World","Symmetrische Lichtanimationen."],
+["🔴","Laser World","Futuristische Laserstrahlen."],
+["🌪️","Rainbow Vortex","Ein Regenbogenwirbel."],
+["🧙","Magic World","Magische Sterne und Funken."],
+["🟠","Energy Sphere","Eine dreidimensionale Energiekugel."],
+["⏳","Time Machine","Eine futuristische Zeitmaschine."],
+["🌠","Star Universe","Ein Universum voller Sterne."],
+["👑","Royal Dimension","Goldene und violette Energie."],
+["♾️","Ultimate Universe","Kombinierte kosmische Effekte."],
+
+["💚","Emerald World","Smaragdgrüne Energiekristalle."],
+["❤️","Ruby Universe","Glühende rubinrote Energie."],
+["💙","Sapphire World","Tiefblaue Kristallenergie."],
+["🌌","Northern Lights","Magische Polarlichter."],
+["🌅","Sunset World","Ein leuchtender Sonnenuntergang."],
+["🌴","Paradise","Eine futuristische Paradieswelt."],
+["🌲","Neon Forest","Ein Wald aus leuchtenden Bäumen."],
+["🍄","Magic Forest","Magische leuchtende Pilze."],
+["🐉","Dragon Energy","Ein Wirbel aus Drachenenergie."],
+["🦅","Phoenix","Ein Vogel aus Feuerpartikeln."],
+
+["🌑","Dark Universe","Eine geheimnisvolle dunkle Welt."],
+["👻","Ghost World","Schwebende Geisterenergie."],
+["🎃","Pumpkin Dimension","Orangefarbene Halloween-Energie."],
+["🍭","Candy World","Eine bunte Süssigkeitenwelt."],
+["🍩","Donut Universe","Rotierende kosmische Ringe."],
+["🎈","Balloon World","Schwebende bunte Ballons."],
+["🧩","Puzzle Dimension","Bewegliche geometrische Teile."],
+["🎲","Dice Universe","Rotierende Würfel."],
+["🌀","Hypnosis","Hypnotische geometrische Spiralen."],
+["🪄","Wizard Dimension","Magische Zauberkreise."],
+
+["⚙️","Machine World","Rotierende Maschinen und Zahnräder."],
+["🤖","Robot Universe","Eine digitale Roboterwelt."],
+["💻","Digital World","Digitale Datenströme."],
+["🔋","Power Core","Ein pulsierender Energiekern."],
+["📡","Signal World","Unendliche Signalwellen."],
+["🛰️","Satellite World","Kreisende Satelliten."],
+["🚄","Speed Universe","Eine futuristische Hochgeschwindigkeitswelt."],
+["✈️","Sky Dimension","Fliegende Lichtobjekte."],
+["☁️","Cloud Universe","Schwebende kosmische Wolken."],
+["⛈️","Thunder World","Ein gewaltiges Gewitter."],
+
+["🧨","Explosion World","Bunte Energieexplosionen."],
+["🕯️","Candle Universe","Magische schwebende Flammen."],
+["🔱","Poseidon","Die Energie des Ozeans."],
+["🏔️","Mountain World","Leuchtende Berglandschaften."],
+["🏰","Crystal Castle","Ein Schloss aus Kristallen."],
+["🛡️","Energy Shield","Ein rotierender Energieschild."],
+["⚔️","Sword Universe","Kreuzende Lichtschwerter."],
+["🧭","Compass World","Eine kosmische Kompassrose."],
+["🎯","Target Universe","Pulsierende Zielkreise."],
+["🕰️","Clockwork","Ein Universum aus Zahnrädern und Uhren."],
+
+["🌟","Divine Stars","Tausende magische Sterne."],
+["💠","Hyper Crystal","Ein gewaltiger Energiekristall."],
+["🌈","Rainbow Infinity","Ein unendlicher Regenbogentunnel."],
+["🌌","Mega Galaxy","Mehrere rotierende Galaxien."],
+["⚡","Ultimate Energy","Eine gewaltige Energieexplosion."],
+["🪐","Planet Universe","Ein ganzes animiertes Planetensystem."],
+["🔮","Magic Multiverse","Magische Welten vereinen sich."],
+["💥","Big Bang","Die Geburt eines Universums."],
+["👑","Infinity Master","Die königliche Dimension der Unendlichkeit."],
+["♾️","Infinite God Universe","Die ultimative geheime Dimension."]
+
+];
+
+const ranks = [
+    "Anfänger",
+    "Explorer",
+    "Space Explorer",
+    "Galaxy Explorer",
+    "Energy Master",
+    "Quantum Master",
+    "Universe Master",
+    "Dimension Hunter",
+    "Multiverse Master",
+    "Cosmic Legend",
+    "Infinity Master"
+];
+
+/* =====================================
+   SPIELSTAND
+===================================== */
+
+let energy = 20;
+let unlocked = 0;
+let visited = new Set();
+let busy = false;
+let hyperdrive = false;
+let chargeTimer;
+let filter = "all";
+
+const SAVE_KEY = "neonWorld5Progress";
+
+function saveGame() {
+
+    try {
+
+        localStorage.setItem(
+            SAVE_KEY,
+            JSON.stringify({
+                energy,
+                visited: [...visited]
+            })
+        );
+
+    } catch(error) {
+        console.warn("Speichern nicht verfügbar",error);
+    }
+}
+
+function loadGame() {
+
+    try {
+
+        const data = JSON.parse(
+            localStorage.getItem(SAVE_KEY)
+        );
+
+        if(!data) return;
+
+        energy = Math.max(
+            20,
+            Math.min(100,Number(data.energy)||20)
+        );
+
+        if(energy === 100) {
+
+            const valid = new Set(
+                Array.isArray(data.visited)
+                ? data.visited.filter(n =>
+                    Number.isInteger(n) && n>=0 && n<100
+                )
+                : []
+            );
+
+            unlocked = 10;
+
+            for(let i=0;i<100;i++) {
+
+                if(i>=unlocked) break;
+
+                if(valid.has(i)) visited.add(i);
+
+                if(visited.size===unlocked) {
+                    unlocked=Math.min(100,unlocked+10);
+                }
+            }
+        }
+
+    } catch(error) {
+        console.warn("Spielstand konnte nicht geladen werden");
+    }
+}
+
+loadGame();
+
+/* =====================================
+   KARTEN
+===================================== */
+
+function renderCards() {
+
+    $("cards").innerHTML = "";
+
+    worlds.forEach((world,i)=>{
+
+        const available = i<unlocked;
+        const discovered = visited.has(i);
+
+        const card = document.createElement("div");
+
+        card.className =
+            "card " +
+            (available?"unlocked":"locked") +
+            (discovered?" visited":"");
+
+        card.tabIndex=0;
+        card.setAttribute("role","button");
+        card.setAttribute("aria-disabled",String(!available));
+
+        card.dataset.index=i;
+
+        card.style.setProperty(
+            "--card-color",
+            `hsl(${i*137.5%360},100%,65%)`
+        );
+
+        card.innerHTML=`
+            <span class="number">
+                #${String(i+1).padStart(3,"0")}
+            </span>
+
+            <div class="icon">
+                ${available?world[0]:"🔒"}
+            </div>
+
+            <h2>
+                ${available?world[1]:"Geheime Dimension"}
+            </h2>
+
+            <p>
+                ${available
+                    ?world[2]
+                    :"Entdecke weitere Dimensionen, um diese freizuschalten."}
+            </p>
+
+            <span class="state">
+                ${discovered
+                    ?"✓ ENTDECKT"
+                    :available
+                        ?"✦ DIMENSION BETRETEN"
+                        :"🔒 GESPERRT"}
+            </span>
+        `;
+
+        card.onclick=()=>openDimension(i);
+
+        card.onkeydown=e=>{
+
+            if(e.key==="Enter"||e.key===" ") {
+                e.preventDefault();
+                openDimension(i);
+            }
+        };
+
+        $("cards").appendChild(card);
+    });
+
+    applyFilter();
+}
+
+function updateDashboard() {
+
+    $("unlockedCount").textContent=unlocked;
+    $("visitedCount").textContent=visited.size;
+    $("lockedCount").textContent=100-unlocked;
+    $("level").textContent=unlocked/10;
+    $("xp").textContent=visited.size*100;
+
+    $("rank").textContent=
+        visited.size===100
+        ?"Ultimate God"
+        :ranks[unlocked/10];
+
+    if(unlocked===0) {
+
+        $("nextUnlock").textContent=
+            "Aktiviere zuerst das Hyperportal.";
+
+        $("levelFill").style.width="0%";
+
+    } else if(visited.size===100) {
+
+        $("nextUnlock").textContent=
+            "🏆 Du hast alle 100 Dimensionen entdeckt!";
+
+        $("levelFill").style.width="100%";
+
+    } else {
+
+        const remaining=unlocked-visited.size;
+
+        $("nextUnlock").textContent=
+            unlocked===100
+            ?`Noch ${remaining} Dimensionen bis zum grossen Finale!`
+            :`Entdecke noch ${remaining} Dimensionen, um die nächsten 10 freizuschalten.`;
+
+        const progress=
+            (visited.size-(unlocked-10))/10*100;
+
+        $("levelFill").style.width=
+            Math.max(0,Math.min(100,progress))+"%";
+    }
+
+    saveGame();
+}
+
+function setFilter(value) {
+    filter=value;
+    applyFilter();
+}
+
+function applyFilter() {
+
+    const query=$("search").value.toLowerCase();
+
+    let count=0;
+
+    document.querySelectorAll(".card").forEach(card=>{
+
+        const i=Number(card.dataset.index);
+
+        const available=i<unlocked;
+        const discovered=visited.has(i);
+
+        let visible=
+            card.textContent.toLowerCase().includes(query);
+
+        if(filter==="unlocked") visible&&=available;
+        if(filter==="new") visible&&=available&&!discovered;
+        if(filter==="visited") visible&&=discovered;
+
+        card.hidden=!visible;
+
+        if(visible) count++;
+    });
+
+    $("searchCount").textContent=
+        count+" von 100 Dimensionen";
+}
+
+$("search").addEventListener("input",applyFilter);
+
+/* =====================================
+   PORTAL
+===================================== */
+
+for(let i=0;i<12;i++) {
+
+    const ring=document.createElement("div");
+
+    ring.className="ring";
+    ring.style.inset=i*2.6+"%";
+
+    ring.style.setProperty(
+        "--ring",
+        `hsl(${i*30},100%,60%)`
+    );
+
+    ring.style.setProperty(
+        "--duration",
+        3+i*.5+"s"
+    );
+
+    $("rings").appendChild(ring);
+}
+
+function updatePortal() {
+
+    $("energyNumber").textContent=energy+"%";
+    $("energyFill").style.width=energy+"%";
+
+    $("portalStage").classList.toggle(
+        "complete",
+        energy===100
+    );
+
+    $("activate").textContent=
+        energy===100
+        ?"🔓 DIMENSIONEN BETRETEN"
+        :"⚡ PORTAL AKTIVIEREN";
+
+    $("energyStatus").textContent=
+        energy===100
+        ?"PORTAL VOLLSTÄNDIG AKTIVIERT"
+        :"PORTALENERGIE — "+energy+"%";
+}
+
+function shockwave() {
+
+    if(reduced) return;
+
+    const wave=document.createElement("div");
+
+    wave.className="shockwave";
+
+    $("portalStage").appendChild(wave);
+
+    setTimeout(()=>wave.remove(),1500);
+}
+
+function activatePortal() {
+
+    if(busy) return;
+
+    if(energy===100) {
+        $("worlds").scrollIntoView();
+        return;
+    }
+
+    busy=true;
+
+    $("activate").disabled=true;
+
+    $("energyStatus").textContent="PORTAL LÄDT...";
+
+    $("portalStage").classList.remove("charging");
+
+    void $("portalStage").offsetWidth;
+
+    $("portalStage").classList.add("charging");
+
+    shockwave();
+    changeColor();
+
+    const rect=$("portalStage").getBoundingClientRect();
+
+    burst(
+        rect.left+rect.width/2,
+        rect.top+rect.height/2,
+        200,14
+    );
+
+    chargeTimer=setTimeout(()=>{
+
+        energy=Math.min(100,energy+20);
+
+        busy=false;
+
+        $("activate").disabled=false;
+
+        if(energy===100) {
+
+            unlocked=10;
+
+            renderCards();
+            updateDashboard();
+
+            showAchievement(
+                "PORTAL AKTIVIERT!",
+                "Die ersten 10 Dimensionen sind freigeschaltet. Entdecke alle 10, um Level 2 zu erreichen!"
+            );
+
+            fireworks();
+        }
+
+        updatePortal();
+        saveGame();
+
+    },1000);
+}
+
+function toggleHyperdrive() {
+
+    hyperdrive=!hyperdrive;
+
+    document.documentElement.style.setProperty(
+        "--speed",hyperdrive?4:1
+    );
+
+    shockwave();
+
+    toast(hyperdrive?"HYPERDRIVE AKTIV":"Hyperdrive aus");
+}
+
+function resetGame() {
+
+    if(!confirm(
+        "Möchtest du wirklich deinen gesamten Fortschritt löschen?"
+    )) return;
+
+    clearTimeout(chargeTimer);
+
+    closeAchievement();
+    closeDimension();
+
+    energy=20;
+    unlocked=0;
+    visited.clear();
+    busy=false;
+
+    $("activate").disabled=false;
+
+    hyperdrive=false;
+
+    document.documentElement.style.setProperty("--speed",1);
+
+    updatePortal();
+    renderCards();
+    updateDashboard();
+
+    toast("Neues Abenteuer gestartet!");
+}
+
+/* =====================================
+   HINTERGRUND UND PARTIKEL
+===================================== */
+
+const bg=$("background");
+const b=bg.getContext("2d");
+
+const effects=$("effects");
+const fx=effects.getContext("2d");
+
+let W,H;
+let stars=[];
+let sparks=[];
+
+function resize() {
+
+    W=bg.width=effects.width=innerWidth;
+    H=bg.height=effects.height=innerHeight;
+
+    stars=Array.from({length:350},()=>({
+        x:rnd()*W,
+        y:rnd()*H,
+        s:rnd()*2+.3,
+        v:rnd()*.7+.1,
+        hue:rnd()*360
+    }));
+
+    if($("dimension").classList.contains("open")) {
+        resizeWorld();
+        if(reduced) drawWorld();
+    }
+}
+
+function burst(x,y,count=100,power=8) {
+
+    if(reduced) return;
+
+    for(let i=0;i<count;i++) {
+
+        const a=rnd()*TAU;
+        const v=rnd()*power+1;
+
+        sparks.push({
+            x,y,
+            vx:Math.cos(a)*v,
+            vy:Math.sin(a)*v,
+            life:1,
+            hue:rnd()*360,
+            size:rnd()*3+1
+        });
+    }
+
+    if(sparks.length>2500) {
+        sparks.splice(0,sparks.length-2500);
+    }
+}
+
+function backgroundAnimation() {
+
+    b.fillStyle="#03030d";
+    b.fillRect(0,0,W,H);
+
+    const gradient=b.createRadialGradient(
+        W*.3,H*.4,0,
+        W*.3,H*.4,Math.max(W,H)*.7
+    );
+
+    gradient.addColorStop(0,"#5500aa55");
+    gradient.addColorStop(1,"transparent");
+
+    b.fillStyle=gradient;
+    b.fillRect(0,0,W,H);
+
+    fx.clearRect(0,0,W,H);
+
+    for(const s of stars) {
+
+        if(!reduced) {
+            s.y+=s.v*(hyperdrive?9:1);
+        }
+
+        if(s.y>H) s.y=0;
+
+        b.fillStyle=`hsl(${s.hue},100%,80%)`;
+
+        b.beginPath();
+        b.arc(s.x,s.y,s.s,0,TAU);
+        b.fill();
+
+        if(hyperdrive&&!reduced) {
+
+            b.strokeStyle=b.fillStyle;
+
+            b.beginPath();
+            b.moveTo(s.x,s.y);
+            b.lineTo(s.x,s.y-35*s.v);
+            b.stroke();
+        }
+    }
+
+    for(let i=sparks.length-1;i>=0;i--) {
+
+        const p=sparks[i];
+
+        p.x+=p.vx;
+        p.y+=p.vy;
+
+        p.vx*=.98;
+        p.vy*=.98;
+
+        p.life-=.015;
+
+        if(p.life<=0) {
+            sparks.splice(i,1);
+            continue;
+        }
+
+        fx.fillStyle=
+            `hsla(${p.hue},100%,65%,${p.life})`;
+
+        fx.beginPath();
+        fx.arc(p.x,p.y,p.size,0,TAU);
+        fx.fill();
+    }
+
+    requestAnimationFrame(backgroundAnimation);
+}
+
+function fireworks() {
+
+    if(reduced) return;
+
+    for(let i=0;i<12;i++) {
+
+        setTimeout(()=>{
+
+            burst(
+                W*(.1+rnd()*.8),
+                H*(.1+rnd()*.7),
+                100,12
+            );
+
+        },i*180);
+    }
+}
+
+let lastTrail=0;
+
+document.addEventListener("pointermove",e=>{
+
+    if(performance.now()-lastTrail>35) {
+
+        burst(e.clientX,e.clientY,3,2);
+
+        lastTrail=performance.now();
+    }
+});
+
+document.addEventListener("click",e=>{
+    burst(e.clientX,e.clientY,25,5);
+});
+
+/* =====================================
+   DIMENSIONEN BETRETEN
+===================================== */
+
+const canvas=$("worldCanvas");
+const ctx=canvas.getContext("2d");
+
+let mode=0;
+let time=0;
+let speed=1;
+let particles=[];
+let frame;
+let visitFrame;
+let visitTime=0;
+let visitLast=0;
+let oldFocus;
+let achievementFocus;
+
+function resizeWorld() {
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
+}
+
+function openDimension(index) {
+
+    if(index<0||index>=unlocked) {
+
+        toast(
+            unlocked===0
+            ?"🔒 Aktiviere zuerst das Portal!"
+            :"🔒 Entdecke zuerst die freigeschalteten Dimensionen!"
+        );
+
+        return;
+    }
+
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(visitFrame);
+
+    if(!$("dimension").classList.contains("open")) {
+        oldFocus=document.activeElement;
+    }
+
+    mode=index;
+    time=0;
+    visitTime=0;
+
+    $("dimension").classList.add("open");
+
+    $("main").inert=true;
+
+    document.body.style.overflow="hidden";
+
+    $("worldTitle").textContent=
+        worlds[mode][0]+" "+worlds[mode][1];
+
+    $("worldDescription").textContent=
+        worlds[mode][2];
+
+    $("worldCounter").textContent=
+        "DIMENSION "+(mode+1)+" / 100";
+
+    resizeWorld();
+
+    particles=Array.from({length:900},()=>({
+        a:rnd()*TAU,
+        r:rnd(),
+        x:rnd(),
+        y:rnd(),
+        z:rnd()*.99+.01,
+        v:rnd()*2+.5,
+        s:rnd()*3+.5,
+        hue:rnd()*360
+    }));
+
+    ctx.fillStyle="#020008";
+
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    $("closeButton").focus();
+
+    drawWorld();
+
+    startVisitTimer();
+}
+
+/* =====================================
+   3 SEKUNDEN ENTDECKUNGSZEIT
+===================================== */
+
+function startVisitTimer() {
+
+    if(visited.has(mode)) {
+
+        $("visitText").textContent=
+            "✓ BEREITS ENTDECKT";
+
+        $("visitFill").style.width="100%";
+
+        return;
+    }
+
+    visitTime=0;
+    visitLast=performance.now();
+
+    $("visitFill").style.width="0%";
+
+    function tick(now) {
+
+        if(!$("dimension").classList.contains("open")) return;
+
+        const delta=Math.min(100,now-visitLast);
+
+        visitLast=now;
+
+        if(!document.hidden &&
+           !$("achievement").classList.contains("show")) {
+
+            visitTime+=delta;
+        }
+
+        const progress=Math.min(100,visitTime/3000*100);
+
+        $("visitFill").style.width=progress+"%";
+
+        $("visitText").textContent=
+            "Dimension entdecken: "+Math.floor(progress)+"%";
+
+        if(progress>=100) {
+
+            discoverDimension(mode);
+
+            return;
+        }
+
+        visitFrame=requestAnimationFrame(tick);
+    }
+
+    visitFrame=requestAnimationFrame(tick);
+}
+
+function discoverDimension(index) {
+
+    if(visited.has(index)||index>=unlocked) return;
+
+    visited.add(index);
+
+    $("visitText").textContent=
+        "✓ DIMENSION ENTDECKT! +100 XP";
+
+    $("visitFill").style.width="100%";
+
+    burst(W/2,H/2,160,12);
+
+    toast("+100 XP — Dimension entdeckt!");
+
+    if(visited.size===100) {
+
+        showAchievement(
+            "ULTIMATE GOD!",
+            "Unglaublich! Du hast alle 100 Dimensionen entdeckt und 10'000 XP gesammelt!"
+        );
+
+        fireworks();
+
+    } else if(visited.size===unlocked) {
+
+        unlocked=Math.min(100,unlocked+10);
+
+        showAchievement(
+            "LEVEL "+unlocked/10+" FREIGESCHALTET!",
+            "10 neue Dimensionen warten auf dich! Du hast jetzt "+
+            unlocked+" von 100 Dimensionen freigeschaltet."
+        );
+
+        fireworks();
+    }
+
+    renderCards();
+    updateDashboard();
+}
+
+function closeDimension() {
+
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(visitFrame);
+
+    $("dimension").classList.remove("open");
+
+    $("main").inert=false;
+
+    document.body.style.overflow="";
+
+    if(oldFocus&&oldFocus.isConnected) {
+        oldFocus.focus();
+    } else {
+        $("search").focus();
+    }
+}
+
+function nextDimension() {
+
+    if(unlocked===0) return;
+
+    openDimension((mode+1)%unlocked);
+}
+
+function previousDimension() {
+
+    if(unlocked===0) return;
+
+    openDimension((mode+unlocked-1)%unlocked);
+}
+
+function randomDimension() {
+
+    if(unlocked===0) {
+        toast("🔒 Aktiviere zuerst das Portal!");
+        return;
+    }
+
+    const available=Array.from(
+        {length:unlocked},
+        (_,i)=>i
+    );
+
+    const newWorlds=available.filter(
+        i=>!visited.has(i)
+    );
+
+    const pool=newWorlds.length?newWorlds:available;
+
+    openDimension(
+        pool[Math.floor(rnd()*pool.length)]
+    );
+}
+
+function toggleSpeed() {
+
+    speed=speed===1?3:1;
+
+    $("speedButton").textContent=
+        speed===3?"⚡ TURBO AN":"⚡ TURBO";
+}
+
+/* =====================================
+   ANIMATIONSFUNKTIONEN
+===================================== */
+
+function color(h,a=1,l=60) {
+    return `hsla(${h},100%,${l}%,${a})`;
+}
+
+function dot(x,y,r,c) {
+
+    ctx.fillStyle=c;
+
+    ctx.beginPath();
+    ctx.arc(x,y,Math.max(.1,r),0,TAU);
+    ctx.fill();
+}
+
+function line(x,y,x2,y2,c,width=2) {
+
+    ctx.strokeStyle=c;
+    ctx.lineWidth=width;
+
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+}
+
+function circle(x,y,r,c,width=2) {
+
+    ctx.strokeStyle=c;
+    ctx.lineWidth=width;
+
+    ctx.beginPath();
+    ctx.arc(x,y,Math.max(.1,r),0,TAU);
+    ctx.stroke();
+}
+
+function glow(x,y,r,hue) {
+
+    r=Math.max(1,r);
+
+    const g=ctx.createRadialGradient(
+        x,y,0,x,y,r
+    );
+
+    g.addColorStop(0,"white");
+    g.addColorStop(.12,color(hue));
+    g.addColorStop(.5,color(hue,.4));
+    g.addColorStop(1,"transparent");
+
+    ctx.fillStyle=g;
+    ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+
+function polygon(x,y,r,sides,a,c) {
+
+    ctx.beginPath();
+
+    for(let i=0;i<=sides;i++) {
+
+        const angle=i*TAU/sides+a;
+
+        const px=x+Math.cos(angle)*r;
+        const py=y+Math.sin(angle)*r;
+
+        if(i===0) ctx.moveTo(px,py);
+        else ctx.lineTo(px,py);
+    }
+
+    ctx.strokeStyle=c;
+    ctx.lineWidth=2;
+    ctx.stroke();
+}
+
+function ellipse(x,y,rx,ry,a,c) {
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x,y,
+        Math.max(1,rx),
+        Math.max(1,ry),
+        a,0,TAU
+    );
+
+    ctx.strokeStyle=c;
+    ctx.stroke();
+}
+
+/* =====================================
+   ANIMATIONS-ENGINE
+===================================== */
+
+function drawWorld() {
+
+    if(!$("dimension").classList.contains("open")) return;
+
+    if(!reduced) time+=.016*speed;
+
+    const t=time;
+    const w=canvas.width;
+    const h=canvas.height;
+
+    const x=w/2;
+    const y=h/2;
+
+    const R=Math.min(w,h)*.31;
+
+    const hue=mode*137.5%360;
+
+    ctx.fillStyle=reduced
+        ?"#020008"
+        :"rgba(2,0,10,.25)";
+
+    ctx.fillRect(0,0,w,h);
+
+    ctx.lineWidth=2;
+    ctx.shadowBlur=0;
+
+    particles.slice(0,100).forEach(p=>{
+        dot(p.x*w,p.y*h,1,"#ffffff55");
+    });
+
+    switch(mode) {
+
+/* 1 — HYPER ENERGY */
+
+case 0:
+
+    for(let i=0;i<18;i++) {
+
+        const a=i*TAU/18+t;
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+
+        for(let j=1;j<25;j++) {
+
+            const r=j*R/20;
+
+            ctx.lineTo(
+                x+Math.cos(a)*r+Math.sin(j*4+t*8)*25,
+                y+Math.sin(a)*r+Math.cos(j*4+t*8)*25
+            );
+        }
+
+        ctx.strokeStyle=color(i*20+t*80);
+        ctx.stroke();
+    }
+
+    glow(x,y,R*.4,180);
+
+break;
+
+/* 2 — GALAXY */
+
+case 1:
+
+    glow(x,y,R*.55,260);
+
+    particles.forEach((p,i)=>{
+
+        const a=i%5*TAU/5+p.r*6+p.a*.2+t*.4;
+
+        dot(
+            x+Math.cos(a)*p.r*R*1.5,
+            y+Math.sin(a)*p.r*R*.75,
+            p.s,
+            color(p.hue,1,75)
+        );
+    });
+
+break;
+
+/* 3 — CRYSTAL */
+
+case 2:
+
+    for(let i=0;i<12;i++) {
+
+        const a=i*TAU/12+t;
+
+        const px=x+Math.cos(a)*R*.7;
+        const py=y+Math.sin(a)*R*.25;
+
+        line(x,y-R,px,py,color(i*30+t*70),3);
+        line(px,py,x,y+R,color(i*30+t*70),3);
+    }
+
+break;
+
+/* 4 — FIRE */
+
+case 3:
+
+    particles.forEach(p=>{
+
+        const f=(p.r+t*p.v*.25)%1;
+
+        dot(
+            x+Math.cos(p.a)*f*R,
+            y+R*.4-f*R*1.8,
+            p.s*(1-f)+1,
+            color(10+p.hue%45,1-f)
+        );
+    });
+
+    glow(x,y+R*.4,R*.4,30);
+
+break;
+
+/* 5 — QUANTUM */
+
+case 4:
+
+    for(let i=0;i<24;i++) {
+
+        ellipse(
+            x,y,R,
+            R*(.2+.1*Math.sin(t+i)),
+            i*TAU/24+t,
+            color(i*15+t*60)
+        );
+    }
+
+break;
+
+/* 6 — HYPERDRIVE */
+
+case 5:
+
+    particles.forEach(p=>{
+
+        if(!reduced) p.z-=.009*speed;
+
+        if(p.z<.01) p.z=1;
+
+        const r=p.r*R/p.z;
+
+        const px=Math.cos(p.a)*r;
+        const py=Math.sin(p.a)*r;
+
+        line(
+            x+px*.85,y+py*.85,
+            x+px,y+py,
+            color(p.hue,1,80),
+            Math.min(5,1/p.z)
+        );
+    });
+
+break;
+
+/* 7 — SOLAR STORM */
+
+case 6:
+
+    glow(x,y,R*.8,30);
+
+    for(let i=0;i<60;i++) {
+
+        const a=i*TAU/60+t*.3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            x+Math.cos(a)*R*.5,
+            y+Math.sin(a)*R*.5
+        );
+
+        ctx.quadraticCurveTo(
+            x+Math.cos(a+.5)*R*1.4,
+            y+Math.sin(a+.5)*R*1.4,
+            x+Math.cos(a+1)*R*.6,
+            y+Math.sin(a+1)*R*.6
+        );
+
+        ctx.strokeStyle=color(15+i%40);
+        ctx.stroke();
+    }
+
+break;
+
+/* 8 — INFINITY */
+
+case 7:
+
+    for(let i=0;i<40;i++) {
+
+        polygon(
+            x,y,
+            (i*R/12+t*100)%(R*3),
+            4,t*.4+i*.1,
+            color(i*18+t*70)
+        );
+    }
+
+break;
+
+/* 9 — BLACK HOLE */
+
+case 8:
+
+    particles.forEach(p=>{
+
+        const r=((p.r-t*.12)%1+1)%1;
+
+        const a=p.a+t/(r+.15);
+
+        dot(
+            x+Math.cos(a)*(R*.25+r*R),
+            y+Math.sin(a)*(R*.25+r*R)*.55,
+            p.s,
+            color(25+p.hue%45)
+        );
+    });
+
+    circle(x,y,R*.25,"orange",5);
+    dot(x,y,R*.24,"black");
+
+break;
+
+/* 10 — RAINBOW */
+
+case 9:
+
+    for(let i=0;i<20;i++) {
+
+        ctx.beginPath();
+
+        for(let px=0;px<=w;px+=5) {
+
+            const py=y+Math.sin(px*.008+t+i*.25)*R*.5
+                +(i-10)*12;
+
+            if(px===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(i*18+t*70);
+        ctx.lineWidth=8;
+        ctx.stroke();
+    }
+
+break;
+
+/* 11 — ICE WORLD */
+
+case 10:
+
+    particles.slice(0,150).forEach(p=>{
+
+        const px=p.x*w;
+        const py=((p.y+t*.05*p.v)%1)*h;
+
+        for(let i=0;i<6;i++) {
+
+            const a=i*TAU/6+t*.2;
+
+            line(
+                px,py,
+                px+Math.cos(a)*p.s*5,
+                py+Math.sin(a)*p.s*5,
+                "#bbffff"
+            );
+        }
+    });
+
+break;
+
+/* 12 — OCEAN */
+
+case 11:
+
+    for(let i=0;i<12;i++) {
+
+        ctx.beginPath();
+        ctx.moveTo(0,h);
+
+        for(let px=0;px<=w;px+=5) {
+
+            ctx.lineTo(
+                px,
+                y+i*25+Math.sin(px*.009+t*2+i*.6)*45
+            );
+        }
+
+        ctx.lineTo(w,h);
+        ctx.closePath();
+
+        ctx.fillStyle=color(175+i*5,.2,45);
+        ctx.fill();
+    }
+
+break;
+
+/* 13 — VOLCANO */
+
+case 12:
+
+    ctx.fillStyle="#382030";
+
+    ctx.beginPath();
+    ctx.moveTo(x-R*1.5,y+R);
+    ctx.lineTo(x-R*.2,y-R*.3);
+    ctx.lineTo(x+R*.2,y-R*.3);
+    ctx.lineTo(x+R*1.5,y+R);
+    ctx.fill();
+
+    particles.slice(0,350).forEach(p=>{
+
+        const f=(p.r+t*p.v*.3)%1;
+
+        dot(
+            x+Math.cos(p.a)*f*R,
+            y-R*.3-f*R*3+f*f*R*3,
+            p.s*2,
+            color(10+p.hue%40,1-f)
+        );
+    });
+
+break;
+
+/* 14 — TORNADO */
+
+case 13:
+
+    particles.forEach(p=>{
+
+        const a=p.a+t*(3-p.r);
+        const r=R*(.1+p.r*.9);
+
+        dot(
+            x+Math.cos(a)*r,
+            y+R-p.r*R*2+Math.sin(a)*r*.2,
+            p.s,
+            color(200+p.hue%60,.7)
+        );
+    });
+
+break;
+
+/* 15 — MATRIX */
+
+case 14:
+
+    ctx.font="18px monospace";
+
+    particles.slice(0,350).forEach(p=>{
+
+        ctx.fillStyle=color(120,.7,55);
+
+        ctx.fillText(
+            String.fromCharCode(
+                0x30A0+Math.floor((p.hue+t*10)%90)
+            ),
+            Math.floor(p.x*w/20)*20,
+            ((p.y+t*.13*p.v)%1)*h
+        );
+    });
+
+break;
+
+/* 16 — SATURN */
+
+case 15:
+
+    for(let i=0;i<15;i++) {
+
+        ellipse(
+            x,y,R*.8+i*7,R*.2+i*2,
+            -.3,color(30+i*4,.7)
+        );
+    }
+
+    glow(x,y,R*.65,40);
+    dot(x,y,R*.42,"#d9aa65");
+
+break;
+
+/* 17 — EARTH */
+
+case 16:
+
+    glow(x,y,R*.85,210);
+    dot(x,y,R*.65,"#145bb8");
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.arc(x,y,R*.65,0,TAU);
+    ctx.clip();
+
+    for(let i=0;i<14;i++) {
+
+        const px=x+Math.sin(i*2.4+t*.3)*R*.7;
+        const py=y+Math.cos(i*1.7)*R*.5;
+
+        dot(px,py,R*.15,"#309850");
+    }
+
+    ctx.restore();
+
+break;
+
+/* 18 — MOON */
+
+case 17:
+
+    glow(x,y,R*.9,210);
+    dot(x,y,R*.6,"#b9bdcf");
+
+    for(let i=0;i<30;i++) {
+
+        const p=particles[i];
+
+        dot(
+            x+Math.cos(p.a)*p.r*R*.5,
+            y+Math.sin(p.a)*p.r*R*.5,
+            p.s*5,
+            "#777b91"
+        );
+    }
+
+    circle(x,y,R*.67,color(210,.3),3);
+
+break;
+
+/* 19 — METEOR STORM */
+
+case 18:
+
+    particles.slice(0,120).forEach(p=>{
+
+        const px=((p.x+t*.2*p.v)%1)*w;
+        const py=((p.y+t*.3*p.v)%1)*h;
+
+        line(px,py,px-70,py-100,color(p.hue,.7),3);
+        dot(px,py,3,"white");
+    });
+
+break;
+
+/* 20 — SUPERNOVA */
+
+case 19:
+
+    particles.forEach(p=>{
+
+        const f=(t*.25)%1;
+        const r=f*R*2*p.v;
+
+        dot(
+            x+Math.cos(p.a)*r,
+            y+Math.sin(p.a)*r,
+            p.s,
+            color(p.hue,1-f)
+        );
+    });
+
+    glow(x,y,R*(1-(t*.25)%1)+10,300);
+
+break;
+
+/* 21 — MAGNETIC FIELD */
+
+case 20:
+
+    for(let i=0;i<22;i++) {
+
+        ctx.beginPath();
+
+        for(let j=0;j<=100;j++) {
+
+            const a=j*TAU/100;
+            const r=R*Math.sin(a)**2;
+
+            const px=x+Math.cos(a)*r;
+            const py=y+Math.sin(a)*r*
+                Math.cos(i*TAU/22+t);
+
+            if(j===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(i*18+t*50);
+        ctx.stroke();
+    }
+
+break;
+
+/* 22 — ICE CUBE */
+
+case 21: {
+
+    const vertices=[];
+
+    for(let i=0;i<8;i++) {
+
+        const X=(i&1)?1:-1;
+        const Y=(i&2)?1:-1;
+        const Z=(i&4)?1:-1;
+
+        const xx=X*Math.cos(t)-Z*Math.sin(t);
+        const zz=X*Math.sin(t)+Z*Math.cos(t);
+
+        const yy=Y*Math.cos(t*.7)-zz*Math.sin(t*.7);
+        const z2=Y*Math.sin(t*.7)+zz*Math.cos(t*.7);
+
+        const scale=R*1.6/(3.5+z2);
+
+        vertices.push([x+xx*scale,y+yy*scale]);
+    }
+
+    for(let i=0;i<8;i++) {
+
+        for(const bit of [1,2,4]) {
+
+            const j=i^bit;
+
+            if(j>i) {
+                line(...vertices[i],...vertices[j],"#aaffff",4);
+            }
+        }
+    }
+
+break;
+}
+
+/* 23 — FIREWORKS */
+
+case 22:
+
+    for(let g=0;g<7;g++) {
+
+        const f=(t*.35+g*.17)%1;
+
+        for(let i=0;i<65;i++) {
+
+            const a=i*TAU/65;
+
+            dot(
+                w*(.15+g*.115)+Math.cos(a)*f*R,
+                h*(.35+.15*Math.sin(g*4))+Math.sin(a)*f*R,
+                2,color(g*55+i,1-f)
+            );
+        }
+    }
+
+break;
+
+/* 24 — BUBBLES */
+
+case 23:
+
+    particles.slice(0,70).forEach(p=>{
+
+        const px=p.x*w+Math.sin(t+p.a)*35;
+        const py=(1-(p.y+t*.04*p.v)%1)*h;
+        const r=10+p.s*12;
+
+        circle(px,py,r,color(p.hue,.7));
+        dot(px-r*.3,py-r*.4,r*.12,"#ffffffaa");
+    });
+
+break;
+
+/* 25 — MAGIC EYE */
+
+case 24:
+
+    ctx.strokeStyle="#cc66ff";
+
+    ctx.beginPath();
+    ctx.moveTo(x-R*1.3,y);
+    ctx.quadraticCurveTo(x,y-R,x+R*1.3,y);
+    ctx.quadraticCurveTo(x,y+R,x-R*1.3,y);
+    ctx.stroke();
+
+    for(let i=0;i<150;i++) {
+
+        const a=i*TAU/150+t;
+
+        line(
+            x+Math.cos(a)*R*.18,
+            y+Math.sin(a)*R*.18,
+            x+Math.cos(a)*R*.45,
+            y+Math.sin(a)*R*.45,
+            color(i*3+t*60)
+        );
+    }
+
+    dot(x,y,R*.16,"black");
+
+break;
+
+/* 26 — CYBER NETWORK */
+
+case 25: {
+
+    const points=particles.slice(0,85).map(p=>({
+        x:p.x*w+Math.sin(t+p.a)*45,
+        y:p.y*h+Math.cos(t+p.a)*45
+    }));
+
+    points.forEach((p,i)=>{
+
+        dot(p.x,p.y,3,"cyan");
+
+        for(let j=i+1;j<points.length;j++) {
+
+            const q=points[j];
+
+            const d=Math.hypot(p.x-q.x,p.y-q.y);
+
+            if(d<130) {
+                line(p.x,p.y,q.x,q.y,color(180,1-d/130),1);
+            }
+        }
+    });
+
+break;
+}
+
+/* 27 — PLASMA */
+
+case 26:
+
+    for(let i=0;i<12;i++) {
+
+        const a=i*TAU/12+t*.6;
+
+        glow(
+            x+Math.cos(a)*R*.5,
+            y+Math.sin(a*2)*R*.5,
+            R*.6,
+            i*30+t*60
+        );
+    }
+
+break;
+
+/* 28 — DNA */
+
+case 27:
+
+    for(let i=0;i<45;i++) {
+
+        const py=y-R+i*R*2/45;
+        const px=Math.sin(i*.35+t*2)*R*.5;
+
+        line(x-px,py,x+px,py,color(i*8,.7));
+
+        dot(x-px,py,5,color(i*8));
+        dot(x+px,py,5,color(i*8+180));
+    }
+
+break;
+
+/* 29 — ATOM */
+
+case 28:
+
+    glow(x,y,R*.3,190);
+
+    for(let i=0;i<6;i++) {
+
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(i*TAU/6);
+
+        ellipse(0,0,R,R*.3,0,color(i*60));
+
+        dot(
+            Math.cos(t*3+i)*R,
+            Math.sin(t*3+i)*R*.3,
+            7,"white"
+        );
+
+        ctx.restore();
+    }
+
+break;
+
+/* 30 — CYBER CITY */
+
+case 29:
+
+    for(let i=0;i<24;i++) {
+
+        const bw=w/24;
+        const bh=R*(.4+particles[i].r*1.8);
+
+        ctx.fillStyle="#11112c";
+        ctx.fillRect(i*bw,h*.8-bh,bw-4,bh);
+
+        ctx.strokeStyle=color(i*15,.7);
+        ctx.strokeRect(i*bw,h*.8-bh,bw-4,bh);
+
+        for(let j=0;j<bh/18;j++) {
+
+            ctx.fillStyle=color(i*15+t*30,.7);
+
+            ctx.fillRect(
+                i*bw+bw*.25,
+                h*.8-bh+j*18,
+                bw*.4,5
+            );
+        }
+    }
+
+break;
+
+/* 31 — NEON RAIN */
+
+case 30:
+
+    particles.forEach(p=>{
+
+        const py=((p.y+t*.25*p.v)%1)*h;
+
+        line(p.x*w,py,p.x*w,py-30,color(p.hue,.7));
+    });
+
+break;
+
+/* 32 — SANDSTORM */
+
+case 31:
+
+    particles.forEach(p=>{
+
+        dot(
+            ((p.x+t*.25*p.v)%1)*w,
+            p.y*h+Math.sin(t+p.a)*40,
+            p.s,color(35+p.hue%20,.6)
+        );
+    });
+
+break;
+
+/* 33 — FLOWER POWER */
+
+case 32:
+
+    for(let i=0;i<8;i++) {
+
+        ctx.beginPath();
+
+        for(let j=0;j<=360;j++) {
+
+            const a=j*Math.PI/180;
+            const r=R*Math.sin(a*5+t+i*.2);
+
+            const px=x+Math.cos(a+t*.2)*r;
+            const py=y+Math.sin(a+t*.2)*r;
+
+            if(j===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(i*45+t*50);
+        ctx.stroke();
+    }
+
+break;
+
+/* 34 — BUTTERFLY */
+
+case 33:
+
+    particles.slice(0,25).forEach(p=>{
+
+        const px=p.x*w+Math.sin(t+p.a)*60;
+        const py=p.y*h+Math.cos(t+p.a)*40;
+
+        const wing=10+Math.abs(Math.sin(t*5+p.a))*20;
+
+        ctx.fillStyle=color(p.hue,.7);
+
+        ctx.beginPath();
+        ctx.ellipse(px-wing*.6,py,wing,15,-.5,0,TAU);
+        ctx.ellipse(px+wing*.6,py,wing,15,.5,0,TAU);
+        ctx.fill();
+
+        line(px,py-10,px,py+15,"white");
+    });
+
+break;
+
+/* 35 — GOLDEN UNIVERSE */
+
+case 34:
+
+    particles.forEach(p=>{
+
+        const a=p.a+t*.6;
+        const r=p.r*R*1.5;
+
+        dot(
+            x+Math.cos(a)*r,
+            y+Math.sin(a)*r,
+            p.s,color(40+p.hue%15,.8,70)
+        );
+    });
+
+    glow(x,y,R*.3,45);
+
+break;
+
+/* 36 — DISCO */
+
+case 35:
+
+    for(let i=0;i<16;i++) {
+
+        const a=i*TAU/16+t*.4;
+
+        ctx.fillStyle=color(i*25+t*40,.15);
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+
+        ctx.lineTo(
+            x+Math.cos(a)*w,
+            y+Math.sin(a)*w
+        );
+
+        ctx.lineTo(
+            x+Math.cos(a+.15)*w,
+            y+Math.sin(a+.15)*w
+        );
+
+        ctx.fill();
+    }
+
+    circle(x,y,R*.3,"white",3);
+
+break;
+
+/* 37 — MUSIC WAVES */
+
+case 36:
+
+    for(let i=0;i<65;i++) {
+
+        const height=R*(.1+.9*Math.abs(
+            Math.sin(t*3+i*.3)*Math.cos(t+i*.1)
+        ));
+
+        ctx.fillStyle=color(i*6+t*80);
+
+        ctx.fillRect(
+            w*.1+i*w*.8/65,
+            y-height/2,
+            Math.max(1,w*.8/65-3),
+            height
+        );
+    }
+
+break;
+
+/* 38 — PIXEL WORLD */
+
+case 37:
+
+    particles.slice(0,400).forEach(p=>{
+
+        const size=12+10*Math.sin(t+p.a);
+
+        ctx.fillStyle=color(p.hue+t*40,.8);
+
+        ctx.fillRect(
+            Math.floor(p.x*w/20)*20,
+            Math.floor(p.y*h/20)*20,
+            size,size
+        );
+    });
+
+break;
+
+/* 39 — GAMING */
+
+case 38:
+
+    for(let i=0;i<15;i++) {
+        line(0,y+i*25,w,y+i*25,"#aa00ff88",1);
+    }
+
+    for(let i=-12;i<=12;i++) {
+        line(x,y,x+i*w/8,h,"#00ffff88",1);
+    }
+
+    ctx.fillStyle="cyan";
+
+    ctx.fillRect(
+        x+Math.sin(t*2)*R-30,
+        y+R*.5,60,15
+    );
+
+    for(let i=0;i<12;i++) {
+
+        ctx.fillStyle=color(i*30);
+
+        ctx.fillRect(
+            x+(i-6)*40,
+            y-R*.5+Math.sin(t+i)*20,
+            25,20
+        );
+    }
+
+break;
+
+/* 40 — ALIEN WORLD */
+
+case 39:
+
+    for(let i=0;i<5;i++) {
+
+        const px=x+Math.sin(t*.7+i)*R*1.3;
+        const py=y-R*.5+i*R*.2;
+
+        ctx.fillStyle=color(120+i*30,.18);
+
+        ctx.beginPath();
+        ctx.moveTo(px-10,py);
+        ctx.lineTo(px-60,py+R);
+        ctx.lineTo(px+60,py+R);
+        ctx.lineTo(px+10,py);
+        ctx.fill();
+
+        ctx.fillStyle="#aaffcc";
+
+        ctx.beginPath();
+        ctx.ellipse(px,py,45,12,0,0,TAU);
+        ctx.fill();
+
+        dot(px,py-8,16,"#44ffaa");
+    }
+
+break;
+
+/* 41 — DIAMOND STORM */
+
+case 40:
+
+    particles.slice(0,100).forEach(p=>{
+
+        polygon(
+            p.x*w,
+            ((p.y+t*.08*p.v)%1)*h,
+            p.s*7,4,t+p.a,color(p.hue)
+        );
+    });
+
+break;
+
+/* 42 — MIRROR WORLD */
+
+case 41:
+
+    particles.slice(0,150).forEach(p=>{
+
+        const px=Math.cos(p.a+t)*p.r*R;
+        const py=Math.sin(p.a+t*2)*p.r*R;
+
+        for(const sx of [-1,1]) {
+            for(const sy of [-1,1]) {
+                dot(x+px*sx,y+py*sy,p.s,color(p.hue+t*40));
+            }
+        }
+    });
+
+break;
+
+/* 43 — LASER WORLD */
+
+case 42:
+
+    for(let i=0;i<30;i++) {
+
+        const a=i*TAU/30+t;
+
+        line(
+            x+Math.cos(a)*R*.15,
+            y+Math.sin(a)*R*.15,
+            x+Math.cos(a+t*.4)*w,
+            y+Math.sin(a+t*.4)*w,
+            color(i*12,.7)
+        );
+    }
+
+break;
+
+/* 44 — RAINBOW VORTEX */
+
+case 43:
+
+    for(let i=0;i<12;i++) {
+
+        ctx.beginPath();
+
+        for(let j=0;j<200;j++) {
+
+            const a=j*.06+t+i*TAU/12;
+            const r=j*R/150;
+
+            const px=x+Math.cos(a)*r;
+            const py=y+Math.sin(a)*r;
+
+            if(j===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(i*30+t*80);
+        ctx.stroke();
+    }
+
+break;
+
+/* 45 — MAGIC WORLD */
+
+case 44:
+
+    particles.slice(0,160).forEach(p=>{
+
+        const px=p.x*w+Math.sin(t+p.a)*30;
+        const py=p.y*h+Math.cos(t+p.a)*30;
+
+        const r=p.s*(2+Math.sin(t*3+p.a));
+
+        line(px-r,py,px+r,py,color(p.hue));
+        line(px,py-r,px,py+r,color(p.hue));
+    });
+
+    polygon(x,y,R*.65,5,t*.2,"#ffccff");
+
+break;
+
+/* 46 — ENERGY SPHERE */
+
+case 45:
+
+    particles.forEach(p=>{
+
+        const phi=Math.acos(2*p.r-1);
+        const theta=p.a+t;
+
+        const X=Math.sin(phi)*Math.cos(theta);
+        const Y=Math.cos(phi);
+        const Z=Math.sin(phi)*Math.sin(theta);
+
+        dot(
+            x+X*R,y+Y*R,
+            p.s*(1+Z*.4),
+            color(p.hue,.5+Z*.4)
+        );
+    });
+
+break;
+
+/* 47 — TIME MACHINE */
+
+case 46:
+
+    circle(x,y,R,"cyan",4);
+
+    for(let i=0;i<60;i++) {
+
+        const a=i*TAU/60;
+
+        line(
+            x+Math.cos(a)*R*.9,
+            y+Math.sin(a)*R*.9,
+            x+Math.cos(a)*R,
+            y+Math.sin(a)*R,
+            color(i*6),i%5===0?4:1
+        );
+    }
+
+    line(x,y,x+Math.cos(t)*R*.7,y+Math.sin(t)*R*.7,"white",5);
+
+    line(x,y,x+Math.cos(t*12)*R*.85,y+Math.sin(t*12)*R*.85,"magenta");
+
+break;
+
+/* 48 — STAR UNIVERSE */
+
+case 47:
+
+    particles.forEach(p=>{
+
+        dot(
+            p.x*w,p.y*h,
+            p.s*(.7+.3*Math.sin(t*2+p.a)),
+            color(p.hue,.7,85)
+        );
+    });
+
+    glow(w*.3,h*.4,R,260);
+    glow(w*.7,h*.6,R*.8,190);
+
+break;
+
+/* 49 — ROYAL DIMENSION */
+
+case 48:
+
+    for(let i=0;i<12;i++) {
+
+        polygon(
+            x,y,R*(.3+i*.06),
+            6,t*.3+i*.15,
+            i%2?"gold":"#b044ff"
+        );
+    }
+
+    glow(x,y,R*.25,45);
+
+break;
+
+/* 50 — ULTIMATE UNIVERSE */
+
+case 49:
+
+    particles.forEach(p=>{
+
+        const a=p.a+t*(1+p.r)+p.r*5;
+        const r=p.r*R*1.5;
+
+        dot(
+            x+Math.cos(a)*r,
+            y+Math.sin(a)*r*.7,
+            p.s,color(p.hue+t*60)
+        );
+    });
+
+    for(let i=0;i<15;i++) {
+
+        polygon(
+            x,y,(i*R/8+t*70)%(R*2),
+            6,t*.4+i*.1,
+            color(i*24+t*100)
+        );
+    }
+
+break;
+
+/* 51–53 — KRISTALLWELTEN */
+
+case 50:
+case 51:
+case 52: {
+
+    const crystalHue=[145,350,220][mode-50];
+
+    for(let i=0;i<16;i++) {
+
+        const a=i*TAU/16+t*.5;
+
+        const px=x+Math.cos(a)*R*.8;
+        const py=y+Math.sin(a)*R*.4;
+
+        polygon(
+            px,py,
+            R*.18,
+            mode===50?6:mode===51?5:4,
+            t+i,
+            color(crystalHue+i*2)
+        );
+
+        line(x,y-R,px,py,color(crystalHue,.6));
+        line(px,py,x,y+R,color(crystalHue,.6));
+    }
+
+    glow(x,y,R*.25,crystalHue);
+
+break;
+}
+
+/* 54 — NORTHERN LIGHTS */
+
+case 53:
+
+    for(let i=0;i<25;i++) {
+
+        ctx.beginPath();
+
+        for(let px=0;px<=w;px+=8) {
+
+            const py=h*.35+i*8+
+                Math.sin(px*.005+t+i*.1)*R*.45;
+
+            if(px===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(100+i*5,.3);
+        ctx.lineWidth=12;
+        ctx.stroke();
+    }
+
+break;
+
+/* 55 — SUNSET */
+
+case 54:
+
+    glow(x,y,R*1.2,20);
+    dot(x,y,R*.55,"#ff7733");
+
+    for(let i=0;i<18;i++) {
+
+        line(
+            x-R,y+R*.6+i*12,
+            x+R,y+R*.6+i*12,
+            color(20+i*5,.5)
+        );
+    }
+
+break;
+
+/* 56 — PARADISE */
+
+case 55:
+
+    glow(x,y-R*.4,R*.6,45);
+
+    for(let i=0;i<8;i++) {
+
+        const px=w*(i+.5)/8;
+
+        line(px,h*.85,px-20,h*.5,"#55ff99",8);
+
+        for(let j=0;j<7;j++) {
+
+            const a=j*TAU/7+t*.1;
+
+            line(
+                px-20,h*.5,
+                px+Math.cos(a)*65,
+                h*.5+Math.sin(a)*40,
+                "#00ffaa",5
+            );
+        }
+    }
+
+break;
+
+/* 57 — NEON FOREST */
+
+case 56:
+
+    for(let i=0;i<15;i++) {
+
+        const px=w*(i+.5)/15;
+
+        line(px,h*.85,px,h*.35,color(i*20),5);
+
+        for(let j=0;j<7;j++) {
+
+            const py=h*.4+j*25;
+
+            line(px,py,px-35-j*4,py+30,color(i*20+t*30));
+            line(px,py,px+35+j*4,py+30,color(i*20+t*30));
+        }
+    }
+
+break;
+
+/* 58 — MAGIC FOREST */
+
+case 57:
+
+    particles.slice(0,35).forEach(p=>{
+
+        const px=p.x*w;
+        const py=h*.4+p.y*h*.45;
+
+        line(px,py,px,py+40,"#ddddff",5);
+
+        ctx.fillStyle=color(p.hue,.8);
+
+        ctx.beginPath();
+        ctx.arc(px,py,15+p.s*5,Math.PI,TAU);
+        ctx.fill();
+
+        dot(px-7,py-7,3,"white");
+    });
+
+break;
+
+/* 59 — DRAGON ENERGY */
+
+case 58:
+
+    for(let i=0;i<160;i++) {
+
+        const a=i*.08+t;
+
+        dot(
+            x+Math.cos(a)*R*(i/160),
+            y+Math.sin(a*1.5)*R*.8,
+            3+i*.025,
+            color(5+i*.4+t*20)
+        );
+    }
+
+break;
+
+/* 60 — PHOENIX */
+
+case 59:
+
+    particles.slice(0,500).forEach(p=>{
+
+        const wing=p.x<.5?-1:1;
+
+        const f=(p.r+t*.2)%1;
+
+        dot(
+            x+wing*f*R*1.4,
+            y-Math.sin(f*Math.PI)*R+p.y*60,
+            p.s,color(10+p.hue%50,.8)
+        );
+    });
+
+    glow(x,y,R*.3,25);
+
+break;
+
+/* 61 — DARK UNIVERSE */
+
+case 60:
+
+    for(let i=0;i<20;i++) {
+
+        circle(
+            x,y,R*(.2+i*.04),
+            color(260+i*3,.4),2
+        );
+    }
+
+    dot(x,y,R*.4,"black");
+
+    particles.slice(0,150).forEach(p=>{
+
+        const a=p.a+t;
+
+        dot(
+            x+Math.cos(a)*R*(.5+p.r),
+            y+Math.sin(a)*R*(.5+p.r),
+            p.s,color(270,.7)
+        );
+    });
+
+break;
+
+/* 62 — GHOST WORLD */
+
+case 61:
+
+    particles.slice(0,20).forEach(p=>{
+
+        const px=p.x*w+Math.sin(t+p.a)*30;
+        const py=p.y*h+Math.cos(t+p.a)*30;
+
+        dot(px,py,22,"#aaccff66");
+
+        dot(px-7,py-4,4,"black");
+        dot(px+7,py-4,4,"black");
+
+        for(let i=0;i<5;i++) {
+
+            line(
+                px-15+i*7,py+10,
+                px-15+i*7,py+25+Math.sin(t+i)*8,
+                "#aaccff66",6
+            );
+        }
+    });
+
+break;
+
+/* 63 — PUMPKIN DIMENSION */
+
+case 62:
+
+    for(let i=0;i<9;i++) {
+
+        const px=w*(i+.5)/9;
+        const py=y+Math.sin(t+i)*40;
+
+        dot(px,py,30,"#ff7700");
+
+        polygon(px-10,py-5,7,3,0,"black");
+        polygon(px+10,py-5,7,3,0,"black");
+
+        line(px-12,py+12,px+12,py+12,"black",5);
+        line(px,py-30,px,py-40,"#55aa00",6);
+    }
+
+break;
+
+/* 64 — CANDY WORLD */
+
+case 63:
+
+    particles.slice(0,70).forEach(p=>{
+
+        const px=p.x*w;
+        const py=((p.y+t*.04)%1)*h;
+
+        polygon(px,py,p.s*8,6,t+p.a,color(p.hue));
+
+        dot(px,py,p.s*3,color(p.hue+100));
+    });
+
+break;
+
+/* 65 — DONUT UNIVERSE */
+
+case 64:
+
+    for(let i=0;i<18;i++) {
+
+        const a=i*TAU/18+t*.4;
+
+        ellipse(
+            x+Math.cos(a)*R*.45,
+            y+Math.sin(a)*R*.45,
+            R*.3,R*.15,a,color(i*20+t*50)
+        );
+    }
+
+break;
+
+/* 66 — BALLOONS */
+
+case 65:
+
+    particles.slice(0,50).forEach(p=>{
+
+        const px=p.x*w+Math.sin(t+p.a)*20;
+        const py=(1-(p.y+t*.04*p.v)%1)*h;
+
+        dot(px,py,15+p.s*4,color(p.hue,.8));
+
+        line(px,py+15,px+5,py+60,"#ffffff55");
+    });
+
+break;
+
+/* 67 — PUZZLE */
+
+case 66:
+
+    particles.slice(0,100).forEach(p=>{
+
+        ctx.save();
+
+        ctx.translate(
+            p.x*w+Math.sin(t+p.a)*25,
+            p.y*h+Math.cos(t+p.a)*25
+        );
+
+        ctx.rotate(t*.3+p.a);
+
+        ctx.fillStyle=color(p.hue,.7);
+
+        ctx.fillRect(-12,-12,24,24);
+
+        dot(0,-12,7,color(p.hue,.7));
+
+        ctx.restore();
+    });
+
+break;
+
+/* 68 — DICE */
+
+case 67:
+
+    for(let i=0;i<12;i++) {
+
+        const a=i*TAU/12+t*.5;
+
+        const px=x+Math.cos(a)*R;
+        const py=y+Math.sin(a)*R*.7;
+
+        polygon(px,py,25,4,t+i,color(i*30));
+
+        for(let j=0;j<1+i%6;j++) {
+
+            dot(
+                px+(j%3-1)*9,
+                py+(Math.floor(j/3)-.5)*10,
+                3,"white"
+            );
+        }
+    }
+
+break;
+
+/* 69 — HYPNOSIS */
+
+case 68:
+
+    for(let i=0;i<35;i++) {
+
+        polygon(
+            x,y,R*(i+1)/25,
+            8,t*.5+i*.12,
+            color(i*10+t*50)
+        );
+    }
+
+break;
+
+/* 70 — WIZARD */
+
+case 69:
+
+    for(let i=0;i<7;i++) {
+
+        circle(x,y,R*(.3+i*.12),color(260+i*12));
+
+        polygon(
+            x,y,R*(.3+i*.12),
+            5+i%3,t*.3+i*.4,
+            color(260+i*12)
+        );
+    }
+
+    glow(x,y,R*.2,280);
+
+break;
+
+/* 71 — MACHINE WORLD */
+
+case 70:
+
+    for(let g=0;g<6;g++) {
+
+        const a=g*TAU/6;
+
+        const px=x+Math.cos(a)*R*.65;
+        const py=y+Math.sin(a)*R*.65;
+
+        circle(px,py,R*.23,color(g*60),5);
+
+        for(let i=0;i<16;i++) {
+
+            const angle=i*TAU/16+t*(g%2?1:-1);
+
+            line(
+                px+Math.cos(angle)*R*.22,
+                py+Math.sin(angle)*R*.22,
+                px+Math.cos(angle)*R*.3,
+                py+Math.sin(angle)*R*.3,
+                color(g*60),6
+            );
+        }
+    }
+
+break;
+
+/* 72 — ROBOT */
+
+case 71:
+
+    ctx.strokeStyle="cyan";
+    ctx.lineWidth=4;
+
+    ctx.strokeRect(x-R*.5,y-R*.5,R,R*.8);
+    ctx.strokeRect(x-R*.3,y+R*.3,R*.6,R*.5);
+
+    glow(x-R*.2,y-R*.2,25,180);
+    glow(x+R*.2,y-R*.2,25,180);
+
+    line(
+        x-R*.3,y+R*.4,
+        x-R*.7,y+Math.sin(t)*R*.5,
+        "magenta",8
+    );
+
+    line(
+        x+R*.3,y+R*.4,
+        x+R*.7,y-Math.sin(t)*R*.5,
+        "magenta",8
+    );
+
+break;
+
+/* 73 — DIGITAL WORLD */
+
+case 72:
+
+    ctx.font="16px monospace";
+
+    particles.slice(0,350).forEach(p=>{
+
+        ctx.fillStyle=color(180+p.hue%80,.8);
+
+        ctx.fillText(
+            Math.floor(p.hue+t*10)%2,
+            ((p.x+t*.1*p.v)%1)*w,
+            p.y*h
+        );
+    });
+
+break;
+
+/* 74 — POWER CORE */
+
+case 73:
+
+    glow(x,y,R*(.5+.15*Math.sin(t*3)),180);
+
+    for(let i=0;i<15;i++) {
+
+        polygon(
+            x,y,R*(.5+i*.04),
+            6,t+i*.1,color(i*24+t*50)
+        );
+    }
+
+break;
+
+/* 75 — SIGNAL WORLD */
+
+case 74:
+
+    for(let i=0;i<25;i++) {
+
+        const r=(i*R/10+t*100)%(R*2);
+
+        circle(
+            x,y,r,
+            color(180+i*5,1-r/(R*2)),
+            3
+        );
+    }
+
+break;
+
+/* 76 — SATELLITE WORLD */
+
+case 75:
+
+    dot(x,y,R*.35,"#2255aa");
+
+    for(let i=0;i<8;i++) {
+
+        const a=i*TAU/8+t;
+
+        const px=x+Math.cos(a)*R;
+        const py=y+Math.sin(a)*R*.65;
+
+        ellipse(x,y,R,R*.65,0,"#ffffff22");
+
+        ctx.fillStyle="silver";
+        ctx.fillRect(px-10,py-10,20,20);
+
+        ctx.fillStyle="#4488ff";
+        ctx.fillRect(px-35,py-6,22,12);
+        ctx.fillRect(px+13,py-6,22,12);
+    }
+
+break;
+
+/* 77 — SPEED UNIVERSE */
+
+case 76:
+
+    particles.forEach(p=>{
+
+        const px=((p.x+t*p.v*.5)%1)*w;
+
+        line(
+            px,p.y*h,
+            px-100*p.v,p.y*h,
+            color(p.hue,.7),2
+        );
+    });
+
+break;
+
+/* 78 — SKY DIMENSION */
+
+case 77:
+
+    particles.slice(0,35).forEach(p=>{
+
+        const px=((p.x+t*.08*p.v)%1)*w;
+        const py=p.y*h;
+
+        line(px-25,py+8,px,py,color(p.hue),3);
+        line(px,py,px+25,py+8,color(p.hue),3);
+
+        line(px,py,px,py+20,"white");
+    });
+
+break;
+
+/* 79 — CLOUD UNIVERSE */
+
+case 78:
+
+    particles.slice(0,35).forEach(p=>{
+
+        const px=((p.x+t*.015)%1)*w;
+
+        glow(
+            px,p.y*h,
+            40+p.s*25,
+            190+p.hue%100
+        );
+    });
+
+break;
+
+/* 80 — THUNDER WORLD */
+
+case 79:
+
+    for(let i=0;i<12;i++) {
+
+        const px=w*(i+.5)/12;
+
+        ctx.beginPath();
+        ctx.moveTo(px,h*.15);
+
+        for(let j=1;j<15;j++) {
+
+            ctx.lineTo(
+                px+Math.sin(j*5+t*3+i)*35,
+                h*.15+j*h*.045
+            );
+        }
+
+        ctx.strokeStyle=color(190+i*5,.7);
+        ctx.lineWidth=3;
+        ctx.stroke();
+    }
+
+break;
+
+/* 81 — EXPLOSION WORLD */
+
+case 80:
+
+    particles.forEach(p=>{
+
+        const f=(p.z+t*.4)%1;
+
+        const r=f*R*2;
+
+        dot(
+            x+Math.cos(p.a)*r,
+            y+Math.sin(p.a)*r,
+            p.s*1.5,
+            color(p.hue,1-f)
+        );
+    });
+
+break;
+
+/* 82 — CANDLE UNIVERSE */
+
+case 81:
+
+    for(let i=0;i<12;i++) {
+
+        const px=w*(i+.5)/12;
+
+        const py=y+Math.sin(i*2)*R*.3;
+
+        ctx.fillStyle="#eeeeff";
+        ctx.fillRect(px-9,py,18,60);
+
+        glow(
+            px+Math.sin(t*4+i)*5,
+            py-15,30,35
+        );
+    }
+
+break;
+
+/* 83 — POSEIDON */
+
+case 82:
+
+    for(let i=0;i<16;i++) {
+
+        ctx.beginPath();
+
+        for(let j=0;j<180;j++) {
+
+            const a=j*.06+t;
+
+            const px=x+Math.cos(a)*R*j/180;
+            const py=y+Math.sin(a+i*.2)*R*j/180;
+
+            if(j===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+
+        ctx.strokeStyle=color(175+i*5,.7);
+        ctx.stroke();
+    }
+
+break;
+
+/* 84 — MOUNTAIN WORLD */
+
+case 83:
+
+    for(let i=0;i<12;i++) {
+
+        const px=w*i/11;
+
+        ctx.beginPath();
+        ctx.moveTo(px-w/10,h*.85);
+
+        ctx.lineTo(
+            px,h*.35+Math.sin(i*4)*R*.3
+        );
+
+        ctx.lineTo(px+w/10,h*.85);
+
+        ctx.strokeStyle=color(190+i*15+t*10);
+        ctx.lineWidth=3;
+        ctx.stroke();
+    }
+
+break;
+
+/* 85 — CRYSTAL CASTLE */
+
+case 84:
+
+    for(let i=0;i<7;i++) {
+
+        const px=x+(i-3)*R*.25;
+
+        const height=R*(1-Math.abs(i-3)*.15);
+
+        ctx.strokeStyle=color(i*45+t*40);
+
+        ctx.strokeRect(
+            px-R*.1,y-height*.5,
+            R*.2,height
+        );
+
+        polygon(
+            px,y-height*.5,
+            R*.13,3,-Math.PI/2,
+            color(i*45+t*40)
+        );
+    }
+
+break;
+
+/* 86 — ENERGY SHIELD */
+
+case 85:
+
+    for(let i=0;i<15;i++) {
+
+        polygon(
+            x,y,R*(.4+i*.045),
+            6,t*.4+i*.07,
+            color(180+i*8)
+        );
+    }
+
+    glow(x,y,R*.4,180);
+
+break;
+
+/* 87 — SWORD UNIVERSE */
+
+case 86:
+
+    for(let i=0;i<8;i++) {
+
+        const a=i*TAU/8+t;
+
+        line(
+            x+Math.cos(a)*R*.2,
+            y+Math.sin(a)*R*.2,
+            x+Math.cos(a)*R,
+            y+Math.sin(a)*R,
+            color(i*45),8
+        );
+
+        dot(
+            x+Math.cos(a)*R,
+            y+Math.sin(a)*R,
+            5,"white"
+        );
+    }
+
+break;
+
+/* 88 — COMPASS WORLD */
+
+case 87:
+
+    circle(x,y,R,"gold",3);
+
+    for(let i=0;i<16;i++) {
+
+        const a=i*TAU/16;
+
+        polygon(
+            x+Math.cos(a)*R*.7,
+            y+Math.sin(a)*R*.7,
+            R*.2,3,a,
+            color(i*22)
+        );
+    }
+
+    line(
+        x,y,
+        x+Math.cos(t)*R*.8,
+        y+Math.sin(t)*R*.8,
+        "white",5
+    );
+
+break;
+
+/* 89 — TARGET UNIVERSE */
+
+case 88:
+
+    for(let i=0;i<20;i++) {
+
+        circle(
+            x+Math.sin(t+i*.2)*R*.1,
+            y+Math.cos(t+i*.2)*R*.1,
+            R*(i+1)/20,
+            color(i*18+t*40),3
+        );
+    }
+
+break;
+
+/* 90 — CLOCKWORK */
+
+case 89:
+
+    for(let g=0;g<3;g++) {
+
+        const px=x+(g-1)*R*.8;
+
+        circle(px,y,R*.35,color(g*100),4);
+
+        for(let i=0;i<12;i++) {
+
+            const a=i*TAU/12;
+
+            dot(
+                px+Math.cos(a)*R*.3,
+                y+Math.sin(a)*R*.3,
+                3,"gold"
+            );
+        }
+
+        line(
+            px,y,
+            px+Math.cos(t*(g+1))*R*.25,
+            y+Math.sin(t*(g+1))*R*.25,
+            "white",4
+        );
+    }
+
+break;
+
+/* 91 — DIVINE STARS */
+
+case 90:
+
+    particles.slice(0,400).forEach(p=>{
+
+        const px=p.x*w;
+        const py=p.y*h;
+
+        const r=p.s*(2+Math.sin(t*2+p.a));
+
+        line(px-r,py,px+r,py,"gold");
+        line(px,py-r,px,py+r,"white");
+    });
+
+    glow(x,y,R*.6,45);
+
+break;
+
+/* 92 — HYPER CRYSTAL */
+
+case 91:
+
+    for(let i=0;i<30;i++) {
+
+        const a=i*TAU/30+t;
+
+        const px=x+Math.cos(a)*R*.8;
+        const py=y+Math.sin(a)*R*.35;
+
+        line(x,y-R,px,py,color(i*12+t*70),3);
+        line(px,py,x,y+R,color(i*12+t*70),3);
+    }
+
+    glow(x,y,R*.35,280);
+
+break;
+
+/* 93 — RAINBOW INFINITY */
+
+case 92:
+
+    for(let i=0;i<55;i++) {
+
+        polygon(
+            x,y,(i*R/18+t*140)%(R*3),
+            8,t*.5+i*.07,
+            color(i*12+t*80)
+        );
+    }
+
+break;
+
+/* 94 — MEGA GALAXY */
+
+case 93:
+
+    for(let g=0;g<3;g++) {
+
+        const cx=x+(g-1)*R*.85;
+
+        particles.slice(0,300).forEach(p=>{
+
+            const a=p.a+p.r*5+t*(g+1)*.3;
+
+            dot(
+                cx+Math.cos(a)*p.r*R*.7,
+                y+Math.sin(a)*p.r*R*.4,
+                p.s,color(p.hue+g*100)
+            );
+        });
+
+        glow(cx,y,R*.25,g*100);
+    }
+
+break;
+
+/* 95 — ULTIMATE ENERGY */
+
+case 94:
+
+    for(let i=0;i<40;i++) {
+
+        const a=i*TAU/40+t;
+
+        line(
+            x,y,
+            x+Math.cos(a)*R*1.5,
+            y+Math.sin(a)*R*1.5,
+            color(i*9+t*100,.7),3
+        );
+    }
+
+    glow(x,y,R*.7,180);
+
+break;
+
+/* 96 — PLANET UNIVERSE */
+
+case 95:
+
+    glow(x,y,R*.3,40);
+
+    for(let i=0;i<8;i++) {
+
+        const r=R*(.3+i*.13);
+
+        ellipse(x,y,r,r*.65,0,"#ffffff33");
+
+        const a=t/(i+1)+i*2;
+
+        const px=x+Math.cos(a)*r;
+        const py=y+Math.sin(a)*r*.65;
+
+        dot(px,py,8+i*2,color(i*45));
+    }
+
+break;
+
+/* 97 — MAGIC MULTIVERSE */
+
+case 96:
+
+    for(let i=0;i<12;i++) {
+
+        const a=i*TAU/12+t*.3;
+
+        const px=x+Math.cos(a)*R*.8;
+        const py=y+Math.sin(a)*R*.8;
+
+        polygon(px,py,R*.2,5,t+i,color(i*30));
+        circle(px,py,R*.23,color(i*30+t*50));
+
+        line(px,py,x,y,color(i*30,.4));
+    }
+
+    glow(x,y,R*.35,280);
+
+break;
+
+/* 98 — BIG BANG */
+
+case 97:
+
+    particles.forEach(p=>{
+
+        const f=(t*.12)%1;
+
+        const r=f*R*3*p.v;
+
+        dot(
+            x+Math.cos(p.a)*r,
+            y+Math.sin(p.a)*r,
+            p.s*1.5,
+            color(p.hue,1-f)
+        );
+    });
+
+    glow(x,y,R*(1-(t*.12)%1)+5,45);
+
+break;
+
+/* 99 — INFINITY MASTER */
+
+case 98:
+
+    for(let i=0;i<25;i++) {
+
+        polygon(
+            x,y,R*(.2+i*.05),
+            8,t*.3+i*.1,
+            i%2?"gold":"#bb44ff"
+        );
+    }
+
+    for(let i=0;i<5;i++) {
+
+        polygon(
+            x+(i-2)*R*.2,
+            y-R*.7,
+            R*.15,3,-Math.PI/2,"gold"
+        );
+    }
+
+    glow(x,y,R*.4,45);
+
+break;
+
+/* 100 — INFINITE GOD UNIVERSE */
+
+case 99:
+
+    particles.forEach(p=>{
+
+        const a=p.a+t*(1+p.r)+p.r*7;
+
+        const r=p.r*R*1.8;
+
+        dot(
+            x+Math.cos(a)*r,
+            y+Math.sin(a)*r*.8,
+            p.s,
+            color(p.hue+t*80)
+        );
+    });
+
+    for(let i=0;i<25;i++) {
+
+        polygon(
+            x,y,
+            (i*R/12+t*90)%(R*2.5),
+            6,t*.4+i*.1,
+            color(i*15+t*100)
+        );
+    }
+
+    for(let i=0;i<12;i++) {
+
+        ellipse(
+            x,y,R,R*.3,
+            i*TAU/12+t,
+            color(i*30+t*50)
+        );
+    }
+
+    glow(x,y,R*.4,280);
+
+    ctx.fillStyle="white";
+    ctx.textAlign="center";
+    ctx.font="bold "+Math.max(30,R*.2)+"px Arial";
+    ctx.fillText("∞",x,y+R*.06);
+    ctx.textAlign="start";
+
+break;
+
+    }
+
+    if(!reduced) {
+        frame=requestAnimationFrame(drawWorld);
+    }
+}
+
+/* =====================================
+   LEVEL-UP UND ERFOLGE
+===================================== */
+
+function showAchievement(title,message) {
+
+    achievementFocus=document.activeElement;
+
+    $("achievementTitle").textContent=title;
+    $("achievementText").textContent=message;
+
+    $("achievement").classList.add("show");
+
+    $("main").inert=true;
+
+    $("dimension").inert=true;
+
+    $("achievementButton").focus();
+}
+
+function closeAchievement() {
+
+    if(!$("achievement").classList.contains("show")) return;
+
+    $("achievement").classList.remove("show");
+
+    $("dimension").inert=false;
+
+    $("main").inert=
+        $("dimension").classList.contains("open");
+
+    if(achievementFocus&&achievementFocus.isConnected) {
+        achievementFocus.focus();
+    }
+}
+
+/* =====================================
+   ZUSATZFUNKTIONEN
+===================================== */
+
+let toastTimer;
+let themeHue=180;
+
+function toast(message) {
+
+    $("toast").textContent=message;
+
+    $("toast").classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer=setTimeout(()=>{
+
+        $("toast").classList.remove("show");
+
+    },2500);
+}
+
+function changeColor() {
+
+    themeHue=(themeHue+55)%360;
+
+    document.documentElement.style.setProperty(
+        "--neon",color(themeHue)
+    );
+}
+
+async function fullscreen() {
+
+    try {
+
+        if(document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else {
+            await document.documentElement.requestFullscreen();
+        }
+
+    } catch(error) {
+        toast("Vollbild nicht verfügbar");
+    }
+}
+
+/* TASTATUR */
+
+document.addEventListener("keydown",e=>{
+
+    if(e.repeat) return;
+
+    if($("achievement").classList.contains("show")) {
+
+        if(e.key==="Escape"||e.key==="Enter") {
+            e.preventDefault();
+            closeAchievement();
+        }
+
+        return;
+    }
+
+    if(e.target.tagName==="INPUT") return;
+
+    if($("dimension").classList.contains("open")) {
+
+        if(e.key==="Escape") closeDimension();
+
+        if(e.key==="ArrowRight") nextDimension();
+
+        if(e.key==="ArrowLeft") previousDimension();
+
+        if(e.key.toLowerCase()==="s") toggleSpeed();
+
+        if(e.key.toLowerCase()==="r") randomDimension();
+
+        return;
+    }
+
+    switch(e.key.toLowerCase()) {
+
+        case "p":
+            $("portal").scrollIntoView();
+            activatePortal();
+            break;
+
+        case "h":
+            toggleHyperdrive();
+            break;
+
+        case "f":
+            fireworks();
+            break;
+
+        case "c":
+            changeColor();
+            break;
+
+        case "m":
+            $("worlds").scrollIntoView();
+            break;
+
+        case "r":
+            randomDimension();
+            break;
+    }
+});
+
+/* =====================================
+   SPIEL STARTEN
+===================================== */
+
+window.addEventListener("resize",resize);
+
+resize();
+
+updatePortal();
+
+renderCards();
+
+updateDashboard();
+
+backgroundAnimation();
+
+</script>
+
+<style>
+#studioOpen {
+    position: fixed;
+    top: 10px;
+    right: 15px;
+    z-index: 900;
+    background: linear-gradient(120deg,#0066ff,#9900ff,#ff0088);
+    background-size: 300%;
+    animation: studioGradient 5s infinite linear;
+    box-shadow: 0 0 20px #9900ff;
+    border: 1px solid cyan;
+}
+
+@keyframes studioGradient {
+    to { background-position: 300%; }
+}
+
+#codeStudio {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #080b16;
+    color: white;
+    display: none;
+    flex-direction: column;
+    font-family: Arial,sans-serif;
+}
+
+#codeStudio.active {
+    display: flex;
+}
+
+.studioHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 22px;
+    background: linear-gradient(120deg,#11152c,#291044);
+    border-bottom: 1px solid #6633ff;
+}
+
+.studioLogo {
+    font-size: 23px;
+    font-weight: bold;
+    color: cyan;
+    text-shadow: 0 0 20px cyan;
+}
+
+.studioLogo small {
+    display: block;
+    font-size: 10px;
+    color: #bcaaff;
+    letter-spacing: 4px;
+    margin-top: 5px;
+}
+
+.studioToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px;
+    background: #101426;
+    border-bottom: 1px solid #ffffff22;
+}
+
+#codeStudio button {
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #20243d;
+    border: 1px solid #ffffff22;
+    color: white;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#codeStudio button:hover {
+    background: #6633aa;
+    box-shadow: 0 0 15px #9933ff;
+    transform: translateY(-2px);
+}
+
+#codeStudio .runButton {
+    background: linear-gradient(120deg,#007755,#00aa88);
+    border-color: #00ffaa;
+}
+
+.studioWorkspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.studioSidebar {
+    width: 190px;
+    flex-shrink: 0;
+    background: #101322;
+    border-right: 1px solid #ffffff15;
+    padding: 15px;
+    overflow: auto;
+}
+
+.studioSidebar h4 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #9999bb;
+}
+
+.studioFile {
+    padding: 13px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.studioFile:hover {
+    background: #ffffff12;
+}
+
+.studioFile.selected {
+    background: #6633ff33;
+    border-left: 3px solid #aa66ff;
+}
+
+.htmlColor { color: #ff8855; }
+.cssColor { color: #55aaff; }
+.jsColor { color: #ffdd44; }
+
+.studioEditorPanel {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    min-width: 0;
+    background: #0b0e19;
+}
+
+.studioTabs {
+    display: flex;
+    background: #14182a;
+}
+
+.studioTab {
+    padding: 14px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    border-right: 1px solid #ffffff15;
+}
+
+.studioTab.selected {
+    background: #0b0e19;
+    border-top: 2px solid cyan;
+}
+
+.studioCodeArea {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#studioLines {
+    width: 48px;
+    flex-shrink: 0;
+    padding: 16px 10px;
+    margin: 0;
+    text-align: right;
+    background: #0e1120;
+    color: #666b8a;
+    font: 14px/23px Consolas,monospace;
+    overflow: hidden;
+    user-select: none;
+}
+
+#studioCode {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    border: none;
+    outline: none;
+    padding: 16px;
+    margin: 0;
+    background: #0b0e19;
+    color: #b8eaff;
+    font: 14px/23px Consolas,monospace;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 4;
+}
+
+.studioPreviewPanel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    border-left: 2px solid #6633ff;
+}
+
+.studioPreviewHeader {
+    padding: 13px;
+    background: #161a30;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #00ffbb;
+}
+
+#studioPreview {
+    width: 100%;
+    flex: 1;
+    border: none;
+    background: white;
+}
+
+.studioStatus {
+    padding: 7px 15px;
+    background: linear-gradient(90deg,#4422aa,#006699);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+#studioAssets {
+    font-size: 12px;
+    color: #aaaacc;
+    overflow-wrap: anywhere;
+}
+
+.studioAsset {
+    padding: 10px 5px;
+    cursor: pointer;
+    border-bottom: 1px solid #ffffff11;
+}
+
+.studioAsset:hover {
+    color: cyan;
+}
+
+#studioMedia,
+#studioImport {
+    display: none;
+}
+
+@media(min-width:701px) {
+    nav {
+        padding-right: 180px;
+    }
+}
+
+@media(max-width:800px) {
+    .studioSidebar {
+        display: none;
+    }
+
+    .studioWorkspace {
+        flex-direction: column;
+    }
+
+    .studioEditorPanel {
+        width: 100%;
+        height: 50%;
+    }
+
+    .studioPreviewPanel {
+        border-left: none;
+        border-top: 2px solid purple;
+    }
+}
+</style>
+
+<button id="studioOpen" onclick="openStudio()">
+    &lt;/&gt; EDITOR
+</button>
+
+<div id="codeStudio">
+
+    <div class="studioHeader">
+
+        <div class="studioLogo">
+            &lt;/&gt; NEON CODE STUDIO
+            <small>GAMER MARIO EDITION</small>
+        </div>
+
+        <button onclick="closeStudio()">
+            ✕ Schliessen
+        </button>
+
+    </div>
+
+    <div class="studioToolbar">
+
+        <button class="runButton" onclick="runStudio()">
+            ▶ Ausführen
+        </button>
+
+        <button onclick="saveStudio()">
+            Speichern
+        </button>
+
+        <button onclick="downloadStudio()">
+            HTML herunterladen
+        </button>
+
+        <button onclick="document.getElementById('studioImport').click()">
+            Datei öffnen
+        </button>
+
+        <button onclick="selectStudioMedia('image/*')">
+            Bild einfügen
+        </button>
+
+        <button onclick="selectStudioMedia('video/*')">
+            Video einfügen
+        </button>
+
+        <button onclick="selectStudioMedia('audio/*')">
+            Audio einfügen
+        </button>
+
+        <button onclick="insertStudioCode('<button>Klick mich</button>')">
+            Button
+        </button>
+
+        <button onclick="insertStudioCode('<a href=\'#\'>Mein Link</a>')">
+            Link
+        </button>
+
+        <button onclick="studioFullscreen()">
+            Vollbild
+        </button>
+
+        <button onclick="resetStudio()">
+            Neues Projekt
+        </button>
+
+    </div>
+
+    <input type="file" id="studioMedia">
+
+    <input type="file" id="studioImport"
+           accept=".html,.htm,.css,.js">
+
+    <div class="studioWorkspace">
+
+        <aside class="studioSidebar">
+
+            <h4>EXPLORER</h4>
+
+            <div class="studioFile htmlColor selected"
+                 data-file="html"
+                 onclick="switchStudioFile('html')">
+                &lt;&gt; index.html
+            </div>
+
+            <div class="studioFile cssColor"
+                 data-file="css"
+                 onclick="switchStudioFile('css')">
+                # style.css
+            </div>
+
+            <div class="studioFile jsColor"
+                 data-file="js"
+                 onclick="switchStudioFile('js')">
+                JS script.js
+            </div>
+
+            <h4>MEDIEN</h4>
+
+            <div id="studioAssets">
+                Noch keine Medien
+            </div>
+
+        </aside>
+
+        <div class="studioEditorPanel">
+
+            <div class="studioTabs">
+
+                <div class="studioTab htmlColor selected"
+                     data-file="html"
+                     onclick="switchStudioFile('html')">
+                    index.html
+                </div>
+
+                <div class="studioTab cssColor"
+                     data-file="css"
+                     onclick="switchStudioFile('css')">
+                    style.css
+                </div>
+
+                <div class="studioTab jsColor"
+                     data-file="js"
+                     onclick="switchStudioFile('js')">
+                    script.js
+                </div>
+
+            </div>
+
+            <div class="studioCodeArea">
+
+                <pre id="studioLines">1</pre>
+
+                <textarea id="studioCode"
+                          spellcheck="false"
+                          autocomplete="off"
+                          autocapitalize="off"></textarea>
+
+            </div>
+
+        </div>
+
+        <div class="studioPreviewPanel">
+
+            <div class="studioPreviewHeader">
+                ● LIVE-VORSCHAU
+            </div>
+
+            <iframe id="studioPreview"
+                    title="Webseiten-Vorschau"
+                    sandbox="allow-scripts allow-modals allow-forms">
+            </iframe>
+
+        </div>
+
+    </div>
+
+    <div class="studioStatus">
+
+        <span id="studioMessage">System bereit</span>
+
+        <span id="studioPosition">Zeile 1</span>
+
+        <span>UTF-8 | NEON CODE STUDIO</span>
+
+    </div>
+
+</div>
+
+<script>
+const studioGet = id => document.getElementById(id);
+
+const studioDefault = {
+
+    html: `<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Meine Webseite</title>
+</head>
+<body>
+
+    <h1>Meine coole Webseite</h1>
+
+    <p>Erstellt mit NEON CODE STUDIO</p>
+
+    <button onclick="hello()">
+        Klick mich!
+    </button>
+
+</body>
+</html>`,
+
+    css: `body {
+    background: #080818;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 50px;
+}
+
+h1 {
+    font-size: 50px;
+    background: linear-gradient(
+        90deg, cyan, violet, magenta
+    );
+    background-clip: text;
+    color: transparent;
+    animation: glow 3s infinite;
+}
+
+button {
+    padding: 15px 30px;
+    background: linear-gradient(
+        90deg, blue, purple
+    );
+    color: white;
+    border: 1px solid cyan;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 0 25px cyan;
+}
+
+@keyframes glow {
+    50% {
+        filter: hue-rotate(180deg);
+    }
+}`,
+
+    js: `function hello() {
+    alert("Hallo Gamer Mario!");
+}`
+};
+
+let studioFiles = {...studioDefault};
+let studioCurrent = "html";
+let studioMediaFiles = [];
+let studioTimer;
+let studioOldOverflow = "";
+
+try {
+
+    const stored = JSON.parse(
+        localStorage.getItem("neonCodeStudio")
+    );
+
+    if(stored && stored.files) {
+
+        studioFiles = {
+            ...studioDefault,
+            ...stored.files
+        };
+
+        studioMediaFiles = stored.media || [];
+    }
+
+} catch(error) {
+    console.warn("Projekt konnte nicht geladen werden");
+}
+
+function openStudio() {
+
+    studioOldOverflow = document.body.style.overflow;
+
+    studioGet("codeStudio").classList.add("active");
+
+    document.body.style.overflow = "hidden";
+
+    switchStudioFile(studioCurrent,false);
+
+    renderStudioAssets();
+
+    runStudio();
+
+    studioGet("studioCode").focus();
+}
+
+function closeStudio() {
+
+    saveStudio();
+
+    studioGet("codeStudio").classList.remove("active");
+
+    studioGet("studioPreview").srcdoc = "";
+
+    document.body.style.overflow = studioOldOverflow;
+}
+
+function switchStudioFile(file,keep=true) {
+
+    if(keep) {
+
+        studioFiles[studioCurrent] =
+            studioGet("studioCode").value;
+    }
+
+    studioCurrent = file;
+
+    studioGet("studioCode").value =
+        studioFiles[file];
+
+    document.querySelectorAll(
+        "#codeStudio [data-file]"
+    ).forEach(element=>{
+
+        element.classList.toggle(
+            "selected",
+            element.dataset.file === file
+        );
+
+    });
+
+    updateStudioLines();
+}
+
+function updateStudioLines() {
+
+    const editor = studioGet("studioCode");
+
+    const lines = editor.value.split("\n").length;
+
+    studioGet("studioLines").textContent =
+        Array.from(
+            {length:lines},
+            (_,i)=>i+1
+        ).join("\n");
+
+    const position = editor.value
+        .slice(0,editor.selectionStart)
+        .split("\n").length;
+
+    studioGet("studioPosition").textContent =
+        "Zeile " + position;
+}
+
+function buildStudioPage() {
+
+    studioFiles[studioCurrent] =
+        studioGet("studioCode").value;
+
+    const doc = new DOMParser().parseFromString(
+        studioFiles.html,
+        "text/html"
+    );
+
+    doc.querySelectorAll(
+        'link[href="style.css"]'
+    ).forEach(element=>element.remove());
+
+    doc.querySelectorAll(
+        'script[src="script.js"]'
+    ).forEach(element=>element.remove());
+
+    const style = doc.createElement("style");
+
+    style.textContent = studioFiles.css.replace(
+        /<\/style/gi,
+        "<\\/style"
+    );
+
+    doc.head.appendChild(style);
+
+    const script = doc.createElement("script");
+
+    script.textContent = studioFiles.js.replace(
+        /<\/script/gi,
+        "<\\/script"
+    );
+
+    doc.body.appendChild(script);
+
+    return "<!DOCTYPE html>\n" +
+        doc.documentElement.outerHTML;
+}
+
+function runStudio() {
+
+    studioGet("studioPreview").srcdoc =
+        buildStudioPage();
+
+    studioGet("studioMessage").textContent =
+        "● Webseite ausgeführt";
+}
+
+function saveStudio() {
+
+    studioFiles[studioCurrent] =
+        studioGet("studioCode").value;
+
+    try {
+
+        localStorage.setItem(
+            "neonCodeStudio",
+            JSON.stringify({
+                files:studioFiles,
+                media:studioMediaFiles
+            })
+        );
+
+        studioGet("studioMessage").textContent =
+            "✓ Projekt gespeichert";
+
+    } catch(error) {
+
+        studioGet("studioMessage").textContent =
+            "Speicher voll – bitte HTML herunterladen";
+    }
+}
+
+function downloadStudio() {
+
+    const blob = new Blob(
+        [buildStudioPage()],
+        {type:"text/html;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "index.html";
+
+    link.click();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function insertStudioCode(code) {
+
+    if(studioCurrent !== "html") {
+        switchStudioFile("html");
+    }
+
+    const editor = studioGet("studioCode");
+
+    let start = editor.selectionStart;
+    let end = editor.selectionEnd;
+
+    const bodyEnd = editor.value
+        .toLowerCase().lastIndexOf("</body>");
+
+    if(bodyEnd !== -1 && start >= bodyEnd) {
+        start = end = bodyEnd;
+    }
+
+    editor.setRangeText(
+        "\n" + code + "\n",
+        start,
+        end,
+        "end"
+    );
+
+    editor.focus();
+
+    studioChanged();
+}
+
+function selectStudioMedia(type) {
+
+    const input = studioGet("studioMedia");
+
+    input.accept = type;
+    input.value = "";
+    input.click();
+}
+
+studioGet("studioMedia").addEventListener(
+    "change",
+    function() {
+
+        const file = this.files[0];
+
+        if(!file) return;
+
+        if(file.size > 30 * 1024 * 1024) {
+
+            alert("Bitte eine Datei unter 30 MB auswählen.");
+
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function() {
+
+            const asset = {
+                name:file.name,
+                type:file.type,
+                data:reader.result
+            };
+
+            studioMediaFiles.push(asset);
+
+            insertStudioAsset(asset);
+
+            renderStudioAssets();
+        };
+
+        reader.readAsDataURL(file);
+    }
+);
+
+function insertStudioAsset(asset) {
+
+    let code = "";
+
+    if(asset.type.startsWith("image/")) {
+
+        code = `<img src="${asset.data}"
+     alt="Mein Bild"
+     style="max-width:100%;">`;
+
+    } else if(asset.type.startsWith("video/")) {
+
+        code = `<video controls width="600"
+       style="max-width:100%;">
+    <source src="${asset.data}">
+</video>`;
+
+    } else if(asset.type.startsWith("audio/")) {
+
+        code = `<audio controls>
+    <source src="${asset.data}">
+</audio>`;
+    }
+
+    if(code) {
+
+        insertStudioCode(code);
+
+        runStudio();
+
+        saveStudio();
+    }
+}
+
+function renderStudioAssets() {
+
+    const container = studioGet("studioAssets");
+
+    container.textContent = "";
+
+    if(!studioMediaFiles.length) {
+
+        container.textContent = "Noch keine Medien";
+
+        return;
+    }
+
+    studioMediaFiles.forEach(asset=>{
+
+        const item = document.createElement("div");
+
+        item.className = "studioAsset";
+
+        item.textContent = asset.name;
+
+        item.title = "Klicken zum Einfügen";
+
+        item.onclick = ()=>insertStudioAsset(asset);
+
+        container.appendChild(item);
+    });
+}
+
+studioGet("studioImport").addEventListener(
+    "change",
+    async function() {
+
+        const file = this.files[0];
+
+        if(!file) return;
+
+        const extension = file.name
+            .split(".").pop().toLowerCase();
+
+        const type = extension === "css"
+            ? "css"
+            : extension === "js"
+                ? "js"
+                : "html";
+
+        studioFiles[studioCurrent] =
+            studioGet("studioCode").value;
+
+        studioFiles[type] = await file.text();
+
+        switchStudioFile(type,false);
+
+        runStudio();
+
+        saveStudio();
+
+        this.value = "";
+    }
+);
+
+function studioChanged() {
+
+    studioFiles[studioCurrent] =
+        studioGet("studioCode").value;
+
+    updateStudioLines();
+
+    clearTimeout(studioTimer);
+
+    studioTimer = setTimeout(()=>{
+
+        saveStudio();
+
+        if(studioGet("codeStudio")
+            .classList.contains("active")) {
+
+            runStudio();
+        }
+
+    },800);
+}
+
+studioGet("studioCode").addEventListener(
+    "input",studioChanged
+);
+
+studioGet("studioCode").addEventListener(
+    "click",updateStudioLines
+);
+
+studioGet("studioCode").addEventListener(
+    "keyup",updateStudioLines
+);
+
+studioGet("studioCode").addEventListener(
+    "scroll",function(){
+
+        studioGet("studioLines").scrollTop =
+            this.scrollTop;
+    }
+);
+
+studioGet("studioCode").addEventListener(
+    "keydown",function(e){
+
+        e.stopPropagation();
+
+        if(e.key === "Tab") {
+
+            e.preventDefault();
+
+            this.setRangeText(
+                "    ",
+                this.selectionStart,
+                this.selectionEnd,
+                "end"
+            );
+
+            studioChanged();
+        }
+
+        if(e.key === "Enter") {
+
+            e.preventDefault();
+
+            const before = this.value.slice(
+                0,this.selectionStart
+            );
+
+            const lastLine = before.split("\n").pop();
+
+            let indent = lastLine.match(/^\s*/)[0];
+
+            if(
+                lastLine.trim().endsWith("{") ||
+                /<[^/!][^>]*>$/.test(lastLine.trim())
+            ) {
+                indent += "    ";
+            }
+
+            this.setRangeText(
+                "\n"+indent,
+                this.selectionStart,
+                this.selectionEnd,
+                "end"
+            );
+
+            studioChanged();
+        }
+
+        if(e.ctrlKey && e.key.toLowerCase()==="s") {
+
+            e.preventDefault();
+
+            saveStudio();
+        }
+
+        if(e.ctrlKey && e.key==="Enter") {
+
+            e.preventDefault();
+
+            runStudio();
+        }
+    }
+);
+
+studioGet("codeStudio").addEventListener(
+    "keydown",function(e){
+
+        e.stopPropagation();
+
+        if(e.key==="Escape") {
+            closeStudio();
+        }
+    }
+);
+
+async function studioFullscreen() {
+
+    try {
+
+        if(document.fullscreenElement) {
+
+            await document.exitFullscreen();
+
+        } else {
+
+            await studioGet("codeStudio")
+                .requestFullscreen();
+        }
+
+    } catch(error) {
+
+        studioGet("studioMessage").textContent =
+            "Vollbild nicht verfügbar";
+    }
+}
+
+function resetStudio() {
+
+    if(!confirm("Ein neues Projekt erstellen?")) {
+        return;
+    }
+
+    studioFiles = {...studioDefault};
+
+    studioMediaFiles = [];
+
+    switchStudioFile("html",false);
+
+    renderStudioAssets();
+
+    saveStudio();
+
+    runStudio();
+}
+</script>
+
+<style>
+@media (pointer: fine) {
+
+    body, button, a, .card {
+        cursor: none !important;
+    }
+
+    textarea, input, #codeStudio {
+        cursor: auto !important;
+    }
+
+    #studioCode, input {
+        cursor: text !important;
+    }
+
+    #codeStudio button {
+        cursor: pointer !important;
+    }
+
+    #hyperCursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 32px;
+        height: 32px;
+        border: 2px solid cyan;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 999999;
+        box-shadow:
+            0 0 10px cyan,
+            0 0 25px cyan,
+            inset 0 0 10px cyan;
+        animation: cursorRainbow 3s linear infinite;
+        transition: width .2s, height .2s, opacity .2s;
+    }
+
+    #hyperDot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 0 12px cyan;
+        pointer-events: none;
+        z-index: 1000000;
+    }
+
+    #hyperCursor.hover {
+        width: 55px;
+        height: 55px;
+        border-width: 3px;
+        background: #00ffff22;
+    }
+
+    #hyperCursor.pressed {
+        width: 18px;
+        height: 18px;
+        background: #ffffff88;
+    }
+
+    .hyperTrail {
+        position: fixed;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 999998;
+        animation: trailFade .65s forwards;
+    }
+
+    .hyperWave {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border: 3px solid cyan;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 999998;
+        animation: hyperWave .65s forwards;
+    }
+}
+
+@keyframes cursorRainbow {
+    from {
+        filter: hue-rotate(0deg);
+    }
+    to {
+        filter: hue-rotate(360deg);
+    }
+}
+
+@keyframes trailFade {
+    from {
+        transform: translate(-50%,-50%) scale(1);
+        opacity: .8;
+    }
+    to {
+        transform: translate(-50%,-50%) scale(0);
+        opacity: 0;
+    }
+}
+
+@keyframes hyperWave {
+    from {
+        transform: translate(-50%,-50%) scale(.3);
+        opacity: 1;
+    }
+    to {
+        transform: translate(-50%,-50%) scale(5);
+        opacity: 0;
+        filter: hue-rotate(180deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hyperCursor, .hyperTrail, .hyperWave {
+        animation: none !important;
+    }
+}
+</style>
+
+<div id="hyperCursor" hidden></div>
+<div id="hyperDot" hidden></div>
+
+<script>
+(() => {
+
+    if (!matchMedia("(pointer: fine)").matches ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+        const style = document.createElement("style");
+        style.textContent =
+            "body {cursor:auto!important} button,a,.card {cursor:pointer!important}";
+        document.head.appendChild(style);
+        return;
+    }
+
+    const ring = document.getElementById("hyperCursor");
+    const dot = document.getElementById("hyperDot");
+
+    let mouseX = 0;
+    let mouseY = 0;
+
+    let ringX = 0;
+    let ringY = 0;
+
+    let hue = 0;
+    let lastTrail = 0;
+    let started = false;
+
+    function hideCursor() {
+        ring.hidden = true;
+        dot.hidden = true;
+    }
+
+    document.addEventListener("pointermove", e => {
+
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        if (e.target.closest(
+            "#codeStudio, input, textarea, iframe"
+        )) {
+            hideCursor();
+            return;
+        }
+
+        if (!started || ring.hidden) {
+            ringX = mouseX;
+            ringY = mouseY;
+            started = true;
+        }
+
+        ring.hidden = false;
+        dot.hidden = false;
+
+        dot.style.transform =
+            `translate(${mouseX}px,${mouseY}px)
+             translate(-50%,-50%)`;
+
+        ring.classList.toggle(
+            "hover",
+            !!e.target.closest("button, a, .card, [role='button']")
+        );
+
+        if (performance.now() - lastTrail > 25) {
+
+            lastTrail = performance.now();
+
+            hue = (hue + 12) % 360;
+
+            const trail = document.createElement("div");
+
+            trail.className = "hyperTrail";
+
+            trail.style.left = mouseX + "px";
+            trail.style.top = mouseY + "px";
+
+            trail.style.background =
+                `hsl(${hue},100%,65%)`;
+
+            trail.style.boxShadow =
+                `0 0 18px hsl(${hue},100%,65%)`;
+
+            document.body.appendChild(trail);
+
+            setTimeout(() => trail.remove(), 650);
+        }
+    });
+
+    function animateCursor() {
+
+        ringX += (mouseX - ringX) * .25;
+        ringY += (mouseY - ringY) * .25;
+
+        ring.style.transform =
+            `translate(${ringX}px,${ringY}px)
+             translate(-50%,-50%)`;
+
+        requestAnimationFrame(animateCursor);
+    }
+
+    animateCursor();
+
+    document.addEventListener("pointerdown", e => {
+
+        if (ring.hidden) return;
+
+        ring.classList.add("pressed");
+
+        for (let i = 0; i < 3; i++) {
+
+            setTimeout(() => {
+
+                const wave = document.createElement("div");
+
+                wave.className = "hyperWave";
+
+                wave.style.left = e.clientX + "px";
+                wave.style.top = e.clientY + "px";
+
+                wave.style.borderColor =
+                    `hsl(${hue + i * 100},100%,60%)`;
+
+                document.body.appendChild(wave);
+
+                setTimeout(() => wave.remove(), 650);
+
+            }, i * 100);
+        }
+    });
+
+    window.addEventListener("pointerup", () => {
+        ring.classList.remove("pressed");
+    });
+
+    window.addEventListener("pointercancel", () => {
+        ring.classList.remove("pressed");
+    });
+
+    document.documentElement.addEventListener(
+        "pointerleave", hideCursor
+    );
+
+    window.addEventListener("blur", hideCursor);
+
+})();
+</script>
+
+</body>
+</html>
